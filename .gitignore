@@ -1,0 +1,10 @@
+**/bin
+**/obj
+**/Properties
+**/packages
+**/*.vs
+~$*.doc*
+*.tmp
+*.suo
+*.sln
+*.config
