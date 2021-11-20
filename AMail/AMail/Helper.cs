@@ -9,6 +9,8 @@ namespace AMail
 {
     static class Helper
     {
+        public const string IndoxesDir = "Inboxes";
+        public const string SystemFile = "SystemData.dat";
         public static bool CompareByteArray(byte[] a, byte[] b)
         {
             if (a.Length != b.Length) return false;
