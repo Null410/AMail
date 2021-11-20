@@ -28,8 +28,8 @@ namespace AMail
                 case HashFunction.SHA512:
                     hashAlgorithm = SHA512.Create();
                     break;
-                case HashFunction.MD5:
-                    hashAlgorithm = MD5.Create();
+                case HashFunction.SHA256:
+                    hashAlgorithm = SHA256.Create();
                     break;
                 default:
                     throw new Exception("Hash algorithm is not supported!");
@@ -44,8 +44,8 @@ namespace AMail
                 case HashFunction.SHA512:
                     hashAlgorithm = SHA512.Create();
                     break;
-                case HashFunction.MD5:
-                    hashAlgorithm = MD5.Create();
+                case HashFunction.SHA256:
+                    hashAlgorithm = SHA256.Create();
                     break;
                 default:
                     throw new Exception("Hash algorithm is not supported!");
@@ -57,6 +57,6 @@ namespace AMail
     enum HashFunction
     {
         SHA512,
-        MD5
+        SHA256
     }
 }

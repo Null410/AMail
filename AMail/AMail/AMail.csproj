@@ -65,6 +65,7 @@
     <Compile Include="ClientEnter.Designer.cs">
       <DependentUpon>ClientEnter.cs</DependentUpon>
     </Compile>
+    <Compile Include="Feistel.cs" />
     <Compile Include="Helper.cs" />
     <Compile Include="MainForm.cs">
       <SubType>Form</SubType>
