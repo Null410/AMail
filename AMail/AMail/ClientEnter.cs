@@ -79,6 +79,11 @@ namespace AMail
 
         private void сброситьПарольToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            var answer = MessageBox.Show("Все данные будут потеряны! Сбросить пароль?",
+               "Сброс пароля",
+               MessageBoxButtons.YesNo,
+               MessageBoxIcon.Question);
+            if (answer != DialogResult.Yes) return;
             if (File.Exists(Helper.SystemFile))
             {
                 File.Delete(Helper.SystemFile);
@@ -93,6 +98,7 @@ namespace AMail
                "Успешно",
                MessageBoxButtons.OK,
                MessageBoxIcon.Information);
+
         }
 
         private void выходToolStripMenuItem_Click(object sender, EventArgs e)
@@ -102,7 +108,7 @@ namespace AMail
 
         private void textBox1_TextChanged(object sender, EventArgs e)
         {
-            button1.Enabled = textBox1.Text.Length > 3;
+
         }
     }
 }
