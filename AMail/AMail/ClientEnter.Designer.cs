@@ -41,6 +41,7 @@
             // 
             // button1
             // 
+            this.button1.Enabled = false;
             this.button1.Location = new System.Drawing.Point(12, 56);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(246, 23);
@@ -55,6 +56,7 @@
             this.textBox1.Size = new System.Drawing.Size(184, 20);
             this.textBox1.TabIndex = 1;
             this.textBox1.UseSystemPasswordChar = true;
+            this.textBox1.TextChanged += new System.EventHandler(this.textBox1_TextChanged);
             // 
             // label1
             // 
@@ -90,6 +92,7 @@
             this.сброситьПарольToolStripMenuItem.Name = "сброситьПарольToolStripMenuItem";
             this.сброситьПарольToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.сброситьПарольToolStripMenuItem.Text = "Сбросить пароль";
+            this.сброситьПарольToolStripMenuItem.Click += new System.EventHandler(this.сброситьПарольToolStripMenuItem_Click);
             // 
             // toolStripMenuItem1
             // 
@@ -101,6 +104,7 @@
             this.выходToolStripMenuItem.Name = "выходToolStripMenuItem";
             this.выходToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.выходToolStripMenuItem.Text = "Выход";
+            this.выходToolStripMenuItem.Click += new System.EventHandler(this.выходToolStripMenuItem_Click);
             // 
             // ClientEnter
             // 

@@ -1,30 +1,20 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.IO;
-using System.Security.Cryptography;
 
 namespace AMail
 {
     public partial class ClientEnter : Form
     {
-        string FileName = "password";
-        string password;
-        byte[] passwordHash;
+        SystemData systemData;
         public ClientEnter(bool changePassword = false)
         {
             InitializeComponent();
-            InitializeForm();
+            InitializeForm(File.Exists(Helper.SystemFile));
         }
-        void InitializeForm()
+        void InitializeForm(bool isEnter)
         {
-            if (!File.Exists(FileName))
+            if (!isEnter)
             {
                 menuStrip1.Enabled = false;
                 Text = "Регистрация";
@@ -32,72 +22,87 @@ namespace AMail
                 button1.Click += reg_button_Click;
                 return;
             }
-            passwordHash = File.ReadAllBytes(FileName);
-            Text = "Вход";
-            button1.Text = "Ввести пароль";
-            button1.Click += enter_button_Click;
-        }
-        private void enter_button_Click(object sender, EventArgs e)
-        {
-            if (!CheckPassword()) return;
-            //проверить пароль
             try
             {
-                if (!Helper.CompareSHA512(passwordHash, password))
-                {
-                    MessageBox.Show("Проверьте пароль и повторите попытку!",
-                        "Ошибка",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-                        return;
-                }
-                //вход
-                OpenMainForm();
+                systemData = SystemData.LoadData();
+                Text = "Вход";
+                button1.Text = "Ввести пароль";
+                button1.Click += enter_button_Click;
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                MessageBox.Show(ex.Message,
+                MessageBox.Show("Системный файл повреждён!\n" + ex.Message,
                 "Ошибка",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
                 Close();
             }
+        }
+        private void enter_button_Click(object sender, EventArgs e)
+        {
+            string password = textBox1.Text;
+            //проверить пароль
+            if (!systemData.ComparePassword(password))
+            {
+               MessageBox.Show("Проверьте пароль и повторите попытку!",
+                     "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+            OpenMainForm(password);
             
         }
         private void reg_button_Click(object sender, EventArgs e)
         {
-            if (!CheckPassword()) return;
-            File.WriteAllBytes(FileName, Helper.GetSHA512(password));
-            //удалить папку, если существует
-            string dir = "Inboxes";
-            if (Directory.Exists(dir))
+            string password = textBox1.Text;
+            var systemData = new SystemData(password);
+            systemData.SaveData();
+            if (Directory.Exists(Helper.IndoxesDir))
             {
-                Directory.Delete(dir, true);
+                Directory.Delete(Helper.IndoxesDir, true);
             }
-            Directory.CreateDirectory(dir);
+            Directory.CreateDirectory(Helper.IndoxesDir);
             MessageBox.Show("Регистрация прошла успешно!",
                "Успешно",
                MessageBoxButtons.OK,
                MessageBoxIcon.Information);
-            OpenMainForm();
+            OpenMainForm(password);
         }
-        bool CheckPassword()
-        {
-            password = textBox1.Text.Trim();
-            if (password.Length != 0) 
-                return true;
-            MessageBox.Show("Введите пароль!",
-                "Ошибка",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Warning);
-            return false;
-        }
-        void OpenMainForm()
+        void OpenMainForm(string password)
         {
             textBox1.Clear();
             Hide();
-            _ = new MainForm(password).ShowDialog();
-            Show();
+            _ = new MainForm(password, systemData).ShowDialog();
+            Close();
+        }
+
+        private void сброситьПарольToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (File.Exists(Helper.SystemFile))
+            {
+                File.Delete(Helper.SystemFile);
+            }
+            if (Directory.Exists(Helper.IndoxesDir))
+            {
+                Directory.Delete(Helper.IndoxesDir, true);
+            }
+            button1.Click -= enter_button_Click;
+            InitializeForm(false);
+            MessageBox.Show("Пароль сброшен!",
+               "Успешно",
+               MessageBoxButtons.OK,
+               MessageBoxIcon.Information);
+        }
+
+        private void выходToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private void textBox1_TextChanged(object sender, EventArgs e)
+        {
+            button1.Enabled = textBox1.Text.Length > 3;
         }
     }
 }
