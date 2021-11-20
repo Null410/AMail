@@ -18,16 +18,43 @@ namespace AMail
             }
             return true;
         }
-        public static byte[] GetSHA512(string value)
+        public static byte[] GetHash(string value, HashFunction hashFunction)
         {
-            var sha512 = SHA512.Create();
-            return sha512.ComputeHash(Encoding.Default.GetBytes(value));
+            HashAlgorithm hashAlgorithm;
+            switch (hashFunction)
+            {
+                case HashFunction.SHA512:
+                    hashAlgorithm = SHA512.Create();
+                    break;
+                case HashFunction.MD5:
+                    hashAlgorithm = MD5.Create();
+                    break;
+                default:
+                    throw new Exception("Hash algorithm is not supported!");
+            }
+            return hashAlgorithm.ComputeHash(Encoding.Default.GetBytes(value));
         }
-        public static bool CompareSHA512(byte[] hash, string value)
+        public static bool CompareWithHash(byte[] hash, string value, HashFunction hashFunction)
         {
-            var sha512 = SHA512.Create();
-            return CompareByteArray(hash, 
-                sha512.ComputeHash(Encoding.Default.GetBytes(value));
+            HashAlgorithm hashAlgorithm;
+            switch (hashFunction)
+            {
+                case HashFunction.SHA512:
+                    hashAlgorithm = SHA512.Create();
+                    break;
+                case HashFunction.MD5:
+                    hashAlgorithm = MD5.Create();
+                    break;
+                default:
+                    throw new Exception("Hash algorithm is not supported!");
+            }
+            return CompareByteArray(hash,
+                hashAlgorithm.ComputeHash(Encoding.Default.GetBytes(value)));
         }
+    }
+    enum HashFunction
+    {
+        SHA512,
+        MD5
     }
 }
