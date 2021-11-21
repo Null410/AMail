@@ -52,16 +52,30 @@ namespace AMail
         {
 
         }
+        public void AddInbox()
+        {
+
+        }
     }
     [Serializable]
-    public struct Inbox
+    public class Inbox
     {
         public string Login;
-        public string Password;
+        public byte[] Password;
         public EmailServers EmailServer;
         public int PortIMAP;
         public int PortSMTP;
         public int PortPOP3;
+        public Inbox(string login, byte[] password, EmailServers emailServer, 
+            int portIMAP, int portSMTP, int portPOP3)
+        {
+            Login = login;
+            Password = password;
+            EmailServer = emailServer;
+            PortIMAP = portIMAP;
+            PortSMTP = portSMTP;
+            PortPOP3 = portPOP3;
+        }
     }
     public enum EmailServers
     {
