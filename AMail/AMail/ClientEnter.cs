@@ -42,7 +42,7 @@ namespace AMail
         {
             string password = textBox1.Text;
             //проверить пароль
-            if (!systemData.ComparePassword(password))
+            if (!systemData.TrySetPassword(password))
             {
                MessageBox.Show("Проверьте пароль и повторите попытку!",
                      "Ошибка",
@@ -50,7 +50,7 @@ namespace AMail
                     MessageBoxIcon.Warning);
                 return;
             }
-            OpenMainForm(password);
+            OpenMainForm();
             
         }
         private void reg_button_Click(object sender, EventArgs e)
@@ -67,13 +67,13 @@ namespace AMail
                "Успешно",
                MessageBoxButtons.OK,
                MessageBoxIcon.Information);
-            OpenMainForm(password);
+            OpenMainForm();
         }
-        void OpenMainForm(string password)
+        void OpenMainForm()
         {
             textBox1.Clear();
             Hide();
-            _ = new MainForm(password, systemData).ShowDialog();
+            _ = new MainForm(systemData).ShowDialog();
             Close();
         }
 
@@ -108,7 +108,7 @@ namespace AMail
 
         private void textBox1_TextChanged(object sender, EventArgs e)
         {
-
+            button1.Enabled = textBox1.Text.Length > 3;
         }
     }
 }

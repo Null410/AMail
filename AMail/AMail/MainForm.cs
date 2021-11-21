@@ -17,7 +17,7 @@ namespace AMail
 {
     public partial class MainForm : Form
     {
-        public MainForm(string password, SystemData systemData)
+        public MainForm(SystemData systemData)
         {
             InitializeComponent();
 		}

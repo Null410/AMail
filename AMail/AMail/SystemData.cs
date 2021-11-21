@@ -11,18 +11,26 @@ namespace AMail
     [Serializable]
     public class SystemData
     {
-        public byte[] PasswordHash { get; set; }
-        public List<Inbox> Inboxes { get; set; }
+        private byte[] PasswordHash { get; set; }
+        public List<Inbox> Inboxes { get; private set; }
         public int SelectedInboxId { get; private set; }
+        [NonSerialized]
+        private string clientPassword;
         public SystemData(string password)
         {
-            PasswordHash = Helper.GetHash(password, HashFunction.SHA512);
+            clientPassword = password;
+            PasswordHash = Helper.GetHash(clientPassword, HashFunction.SHA512);
             Inboxes = new List<Inbox>();
             SelectedInboxId = -1;
         }
-        public bool ComparePassword(string password)
+        public bool TrySetPassword(string password)
         {
-            return Helper.CompareWithHash(PasswordHash, password, HashFunction.SHA512);
+            if (Helper.CompareWithHash(PasswordHash, password, HashFunction.SHA512))
+            {
+                clientPassword = password;
+                return true;
+            }
+            return false;
         }
         public static SystemData LoadData()
         {
@@ -44,17 +52,25 @@ namespace AMail
         {
             SelectedInboxId = Math.Min(Inboxes.Count - 1, id);
         }
-        public void ChangePassword(string oldPassword, string newPassword)
+        public bool ChangePassword(string oldPassword, string newPassword)
         {
-
+            if (!String.Equals(oldPassword, clientPassword))
+            {
+                return false;
+            }
+            return true;
         }
-        public void GetInboxPassword(int inboxId, string clientPassword)
+        public byte[] GetInboxPassword(int inboxId)
         {
-
+            var feistel = new Feistel(clientPassword);
+            return feistel.Encrypt(Inboxes[inboxId].Password);
         }
-        public void AddInbox()
+        public void AddEncryptInbox(Inbox inbox)
         {
-
+            var feistel = new Feistel(clientPassword);
+            inbox.Password = feistel.Encrypt(inbox.Password);
+            Inboxes.Add(inbox);
+            SaveData();
         }
     }
     [Serializable]
