@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Runtime.Serialization.Formatters.Binary;
@@ -95,8 +96,11 @@ namespace AMail
     }
     public enum EmailServers
     {
+        [Description("gmail.com")]
         gmail,
+        [Description("mail.ru")]
         mail,
+        [Description("yandex.ru")]
         yandex
     }
 }

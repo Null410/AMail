@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -52,6 +53,29 @@ namespace AMail
             }
             return CompareByteArray(hash,
                 hashAlgorithm.ComputeHash(Encoding.Default.GetBytes(value)));
+        }
+        /// <summary>
+        /// Получения описания Description значения enum
+        /// </summary>
+        /// <typeparam name="T">enum</typeparam>
+        /// <param name="enumValue">значение enum</param>
+        /// <returns></returns>
+        public static string GetDescription<T>(this T enumValue)
+            where T : struct, IConvertible
+        {
+            if (!typeof(T).IsEnum)
+                return null;
+            var description = enumValue.ToString();
+            var fieldInfo = enumValue.GetType().GetField(description);
+            if (fieldInfo != null)
+            {
+                var attributes = fieldInfo.GetCustomAttributes(typeof(DescriptionAttribute), true);
+                if (attributes != null && attributes.Length > 0)
+                {
+                    description = ((DescriptionAttribute)attributes[0]).Description;
+                }
+            }
+            return description;
         }
     }
     enum HashFunction
