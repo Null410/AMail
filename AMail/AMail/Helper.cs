@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace AMail
 {
@@ -12,6 +10,30 @@ namespace AMail
     {
         public const string IndoxesDir = "Inboxes";
         public const string SystemFile = "SystemData.dat";
+        public static List<string> GetBoxes()
+        {
+            return new List<string>(){
+                "Входящие","Отправленные","Черновики", "Корзина"
+            };
+        }
+        public static List<string> GetServers()
+        {
+            return new List<string>(){
+                "gmail.com","mail.ru","yandex.ru"
+            };
+        }
+        public static List<int> GetImapPorts() 
+        { 
+            return new List<int>() { 993, 143 };
+        }
+        public static List<int> GetSmtpPorts()
+        {
+            return new List<int>() { 465, 587, 25 };
+        }
+        public static List<int> GetPop3Ports()
+        {
+            return new List<int>() { 995, 110 };
+        }
         public static bool CompareByteArray(byte[] a, byte[] b)
         {
             if (a.Length != b.Length) return false;
