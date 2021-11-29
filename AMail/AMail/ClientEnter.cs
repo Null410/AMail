@@ -7,7 +7,7 @@ namespace AMail
     public partial class ClientEnter : Form
     {
         SystemData systemData;
-        public ClientEnter(bool changePassword = false)
+        public ClientEnter()
         {
             InitializeComponent();
             InitializeForm(File.Exists(Helper.SystemFile));
@@ -55,14 +55,27 @@ namespace AMail
         }
         private void reg_button_Click(object sender, EventArgs e)
         {
-            string password = textBox1.Text;
-            var systemData = new SystemData(password);
-            systemData.SaveData();
-            if (Directory.Exists(Helper.IndoxesDir))
+            try
             {
-                Directory.Delete(Helper.IndoxesDir, true);
+                string password = textBox1.Text;
+                var systemData = new SystemData(password);
+                systemData.SaveData();
+                if (Directory.Exists(Helper.IndoxesDir))
+                {
+                    Directory.Delete(Helper.IndoxesDir, true);
+                }
+                Directory.CreateDirectory(Helper.IndoxesDir);
+                Database.GetInstance().DeleteInboxes();
             }
-            Directory.CreateDirectory(Helper.IndoxesDir);
+            catch(Exception ex)
+            {
+                MessageBox.Show("Что-то пошло не так!\n" +
+                    ex.Message,
+                     "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                Close();
+            }
             MessageBox.Show("Регистрация прошла успешно!",
                "Успешно",
                MessageBoxButtons.OK,
@@ -84,13 +97,26 @@ namespace AMail
                MessageBoxButtons.YesNo,
                MessageBoxIcon.Question);
             if (answer != DialogResult.Yes) return;
-            if (File.Exists(Helper.SystemFile))
+            try
             {
-                File.Delete(Helper.SystemFile);
+                Database.GetInstance().DeleteInboxes(); 
+                if (File.Exists(Helper.SystemFile))
+                {
+                    File.Delete(Helper.SystemFile);
+                }
+                if (Directory.Exists(Helper.IndoxesDir))
+                {
+                    Directory.Delete(Helper.IndoxesDir, true);
+                }
             }
-            if (Directory.Exists(Helper.IndoxesDir))
+            catch (Exception ex)
             {
-                Directory.Delete(Helper.IndoxesDir, true);
+                MessageBox.Show("Что-то пошло не так!\n" +
+                    ex.Message,
+                     "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                Close();
             }
             button1.Click -= enter_button_Click;
             InitializeForm(false);

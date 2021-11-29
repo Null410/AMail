@@ -12,7 +12,7 @@ namespace AMail
         {
             var connString = @"Data Source=(LocalDB)\MSSQLLocalDB;
                 AttachDbFilename=E:\Git\AMail\AMail\AMail\AMailDB.mdf;
-                Integrated Security=True;Connect Timeout=30";
+                Integrated Security=True";
             connection = new SqlConnection(connString);
             try
             {

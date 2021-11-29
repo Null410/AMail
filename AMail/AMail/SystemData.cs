@@ -13,16 +13,14 @@ namespace AMail
     public class SystemData
     {
         private byte[] PasswordHash { get; set; }
-        public List<Inbox> Inboxes { get; private set; }
-        public int SelectedInboxId { get; private set; }
+        public int SelectedInboxId { get; set; }
         [NonSerialized]
         private string clientPassword;
         public SystemData(string password)
         {
             clientPassword = password;
             PasswordHash = Helper.GetHash(clientPassword, HashFunction.SHA512);
-            Inboxes = new List<Inbox>();
-            SelectedInboxId = -1;
+            SelectedInboxId = 0;
         }
         public bool TrySetPassword(string password)
         {
@@ -49,58 +47,25 @@ namespace AMail
                 formatter.Serialize(fs, this);
             }
         }
-        public void ChangeInboxId(int id)
-        {
-            SelectedInboxId = Math.Min(Inboxes.Count - 1, id);
-        }
         public bool ChangePassword(string oldPassword, string newPassword)
         {
             if (!String.Equals(oldPassword, clientPassword))
             {
                 return false;
             }
+            //db
             return true;
         }
-        public byte[] GetInboxPassword(int inboxId)
+        public byte[] DecryptInboxPassword(byte[] encryptPassword)
         {
             var feistel = new Feistel(clientPassword);
-            return feistel.Encrypt(Inboxes[inboxId].Password);
+            return feistel.Decrypt(encryptPassword);
         }
         public void AddEncryptInbox(Inbox inbox)
         {
             var feistel = new Feistel(clientPassword);
             inbox.Password = feistel.Encrypt(inbox.Password);
-            Inboxes.Add(inbox);
-            SaveData();
+            //db
         }
-    }
-    [Serializable]
-    public class Inbox
-    {
-        public string Login;
-        public byte[] Password;
-        public EmailServers EmailServer;
-        public int PortIMAP;
-        public int PortSMTP;
-        public int PortPOP3;
-        public Inbox(string login, byte[] password, EmailServers emailServer, 
-            int portIMAP, int portSMTP, int portPOP3)
-        {
-            Login = login;
-            Password = password;
-            EmailServer = emailServer;
-            PortIMAP = portIMAP;
-            PortSMTP = portSMTP;
-            PortPOP3 = portPOP3;
-        }
-    }
-    public enum EmailServers
-    {
-        [Description("gmail.com")]
-        gmail,
-        [Description("mail.ru")]
-        mail,
-        [Description("yandex.ru")]
-        yandex
     }
 }
