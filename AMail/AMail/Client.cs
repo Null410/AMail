@@ -1,4 +1,9 @@
-﻿using System;
+﻿using MailKit;
+using MailKit.Net.Imap;
+using MailKit.Search;
+using MailKit.Security;
+using MimeKit;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,7 +19,7 @@ namespace AMail
         private Client()
         {
             if (inbox is null) throw new Exception("Параметры почтового ящика не заполнены!");
-            SetBoxNames(inbox.EmailServer);
+            SetServer(inbox.EmailServer);
         }
         /// <summary>
         /// Задать параметры перед созданием экземпляра класса!
@@ -33,11 +38,11 @@ namespace AMail
             }
             return instance;
         }
-        public void SetBoxNames(EmailServers emailServer)
+        private void SetServer(string emailServer)
         {
             switch (emailServer)
             {
-                case EmailServers.gmail:
+                case "gmail.com":
                     boxNames = new BoxNames()
                     {
                         Drafts = "[Gmail]/Drafts",
@@ -45,12 +50,47 @@ namespace AMail
                         Trash = "[Gmail]/Trash"
                     };
                     break;
-                case EmailServers.mail:
+                case "mail.ru":
+                    boxNames = new BoxNames()
+                    {
+                        Drafts = "Черновики",
+                        Sent = "Отправленные",
+                        Trash = "Корзина"
+                    };
                     break;
-                case EmailServers.yandex:
+                case "yandex.ru":
+                    boxNames = new BoxNames()
+                    {
+                        Drafts = "Drafts",
+                        Sent = "Sent",
+                        Trash = "Trash"
+                    };
                     break;
+                default:
+                    throw new Exception("Unknown email server!");
             }
         }
+        public bool LoginFirst()
+        {
+            try
+            {
+                using (var client = new ImapClient())
+                {
+                    client.Connect($"imap.{inbox.EmailServer}", inbox.PortIMAP,
+                        SecureSocketOptions.SslOnConnect);
+                    client.Authenticate(inbox.Login, Encoding.Default.GetString(inbox.Password));
+                    client.Inbox.Open(FolderAccess.ReadOnly);
+
+                    client.Disconnect(true);
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+        
     }
     struct BoxNames
     {

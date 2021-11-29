@@ -7,5 +7,6 @@
 *.tmp
 *.suo
 *.sln
+*.user
 *.config
 Drafts
