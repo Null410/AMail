@@ -12,13 +12,15 @@ namespace AMail
         public const string SystemFile = "SystemData.dat";
         public static List<string> GetBoxes()
         {
-            return new List<string>(){
+            return new List<string>() 
+            {
                 "Входящие","Отправленные","Черновики", "Корзина"
             };
         }
         public static List<string> GetServers()
         {
-            return new List<string>(){
+            return new List<string>()
+            {
                 "gmail.com","mail.ru","yandex.ru"
             };
         }
@@ -75,29 +77,6 @@ namespace AMail
             }
             return CompareByteArray(hash,
                 hashAlgorithm.ComputeHash(Encoding.Default.GetBytes(value)));
-        }
-        /// <summary>
-        /// Получения описания Description значения enum
-        /// </summary>
-        /// <typeparam name="T">enum</typeparam>
-        /// <param name="enumValue">значение enum</param>
-        /// <returns></returns>
-        public static string GetDescription<T>(this T enumValue)
-            where T : struct, IConvertible
-        {
-            if (!typeof(T).IsEnum)
-                return null;
-            var description = enumValue.ToString();
-            var fieldInfo = enumValue.GetType().GetField(description);
-            if (fieldInfo != null)
-            {
-                var attributes = fieldInfo.GetCustomAttributes(typeof(DescriptionAttribute), true);
-                if (attributes != null && attributes.Length > 0)
-                {
-                    description = ((DescriptionAttribute)attributes[0]).Description;
-                }
-            }
-            return description;
         }
     }
     enum HashFunction
