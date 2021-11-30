@@ -38,8 +38,10 @@
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.toolStripProgressBar1 = new System.Windows.Forms.ToolStripProgressBar();
             this.addInbox_btn = new System.Windows.Forms.Button();
+            this.form_p = new System.Windows.Forms.Panel();
             this.menuStrip1.SuspendLayout();
             this.statusStrip1.SuspendLayout();
+            this.form_p.SuspendLayout();
             this.SuspendLayout();
             // 
             // mails_lv
@@ -49,7 +51,7 @@
             this.columnHeader2,
             this.columnHeader3});
             this.mails_lv.HideSelection = false;
-            this.mails_lv.Location = new System.Drawing.Point(158, 27);
+            this.mails_lv.Location = new System.Drawing.Point(161, 0);
             this.mails_lv.Name = "mails_lv";
             this.mails_lv.Size = new System.Drawing.Size(450, 282);
             this.mails_lv.TabIndex = 1;
@@ -76,7 +78,7 @@
             // dirs_lv
             // 
             this.dirs_lv.HideSelection = false;
-            this.dirs_lv.Location = new System.Drawing.Point(12, 27);
+            this.dirs_lv.Location = new System.Drawing.Point(12, 13);
             this.dirs_lv.Name = "dirs_lv";
             this.dirs_lv.Size = new System.Drawing.Size(121, 97);
             this.dirs_lv.TabIndex = 2;
@@ -118,7 +120,7 @@
             // 
             // addInbox_btn
             // 
-            this.addInbox_btn.Location = new System.Drawing.Point(12, 130);
+            this.addInbox_btn.Location = new System.Drawing.Point(12, 116);
             this.addInbox_btn.Name = "addInbox_btn";
             this.addInbox_btn.Size = new System.Drawing.Size(121, 23);
             this.addInbox_btn.TabIndex = 5;
@@ -126,24 +128,34 @@
             this.addInbox_btn.UseVisualStyleBackColor = true;
             this.addInbox_btn.Click += new System.EventHandler(this.addInbox_btn_Click);
             // 
+            // form_p
+            // 
+            this.form_p.Controls.Add(this.dirs_lv);
+            this.form_p.Controls.Add(this.addInbox_btn);
+            this.form_p.Controls.Add(this.mails_lv);
+            this.form_p.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.form_p.Location = new System.Drawing.Point(0, 24);
+            this.form_p.Name = "form_p";
+            this.form_p.Size = new System.Drawing.Size(660, 404);
+            this.form_p.TabIndex = 6;
+            // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(660, 450);
-            this.Controls.Add(this.addInbox_btn);
+            this.Controls.Add(this.form_p);
             this.Controls.Add(this.statusStrip1);
-            this.Controls.Add(this.dirs_lv);
-            this.Controls.Add(this.mails_lv);
             this.Controls.Add(this.menuStrip1);
             this.MainMenuStrip = this.menuStrip1;
             this.Name = "MainForm";
-            this.Text = "Form1";
+            this.Text = "AMail";
             this.Load += new System.EventHandler(this.MainForm_Load);
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
             this.statusStrip1.ResumeLayout(false);
             this.statusStrip1.PerformLayout();
+            this.form_p.ResumeLayout(false);
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -161,6 +173,7 @@
         private System.Windows.Forms.StatusStrip statusStrip1;
         private System.Windows.Forms.ToolStripProgressBar toolStripProgressBar1;
         private System.Windows.Forms.Button addInbox_btn;
+        private System.Windows.Forms.Panel form_p;
     }
 }
 

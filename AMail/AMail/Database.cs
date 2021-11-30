@@ -74,7 +74,7 @@ namespace AMail
             cmd.ExecuteNonQuery();
             foreach (var server in Helper.GetServers())
             {
-                var sql = "insert into servers (name) values (@name)";
+                var sql = "INSERT INTO servers (name) values (@name)";
                 cmd = new SqlCommand(sql, connection);
                 cmd.Parameters.AddWithValue("@name", server);
                 cmd.ExecuteNonQuery();
@@ -87,6 +87,60 @@ namespace AMail
         {
             var cmd = new SqlCommand("DELETE FROM inboxes;", connection);
             cmd.ExecuteNonQuery();
+        }
+        public void DeleteInbox(int id)
+        {
+            var cmd = new SqlCommand($"DELETE FROM inboxes WHERE id = {id};", connection);
+            cmd.ExecuteNonQuery();
+        }
+        public bool IsExistsInbox(string login)
+        {
+            var sql = "SELECT COUNT(1) FROM inboxes WHERE login = @login";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@login", login);
+            return (int)cmd.ExecuteScalar() != 0;
+        }
+        public int AddInbox(Inbox inbox, SqlTransaction transaction)
+        {
+            var sql = "SELECT NEXT VALUE FOR seq_inbox";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Transaction = transaction;
+            var id = Int32.Parse(cmd.ExecuteScalar().ToString());
+            sql = "INSERT INTO inboxes (id, login, password, server_id," +
+                " imap_port, smtp_port, pop3_port)" +
+                " VALUES (@id, @login, @password," +
+                $" (SELECT id FROM servers WHERE name = '{inbox.EmailServer}')," +
+                " @imap, @smtp, @pop3)";
+            cmd = new SqlCommand(sql, connection);
+            cmd.Transaction = transaction;
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@login", inbox.Login);
+            cmd.Parameters.AddWithValue("@password", inbox.Password);
+            cmd.Parameters.AddWithValue("@imap", inbox.PortIMAP);
+            cmd.Parameters.AddWithValue("@smtp", inbox.PortSMTP);
+            cmd.Parameters.AddWithValue("@pop3", inbox.PortPOP3);
+            cmd.ExecuteNonQuery();
+            return id;
+        }
+        public int GetNewLetterId(SqlTransaction transaction = null)
+        {
+            var sql = "SELECT NEXT VALUE FOR seq_letter";
+            var cmd = new SqlCommand(sql, connection);
+            if (transaction != null)
+            {
+                cmd.Transaction = transaction;
+            }
+            return Int32.Parse(cmd.ExecuteScalar().ToString());
+        }
+        public int GetBoxId(string boxName, SqlTransaction transaction = null)
+        {
+            var sql = $"SELECT id FROM boxes WHERE name = N'{boxName}'";
+            var cmd = new SqlCommand(sql, connection);
+            if (transaction != null)
+            {
+                cmd.Transaction = transaction;
+            }
+            return (int)cmd.ExecuteScalar();
         }
     }
 }

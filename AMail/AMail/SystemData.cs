@@ -47,25 +47,15 @@ namespace AMail
                 formatter.Serialize(fs, this);
             }
         }
-        public bool ChangePassword(string oldPassword, string newPassword)
-        {
-            if (!String.Equals(oldPassword, clientPassword))
-            {
-                return false;
-            }
-            //db
-            return true;
-        }
         public byte[] DecryptInboxPassword(byte[] encryptPassword)
         {
             var feistel = new Feistel(clientPassword);
             return feistel.Decrypt(encryptPassword);
         }
-        public void AddEncryptInbox(Inbox inbox)
+        public byte[] EncryptInboxPassword(byte[] password)
         {
             var feistel = new Feistel(clientPassword);
-            inbox.Password = feistel.Encrypt(inbox.Password);
-            //db
+            return feistel.Encrypt(password);
         }
     }
 }

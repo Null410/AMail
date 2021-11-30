@@ -15,11 +15,9 @@ namespace AMail
     {
         private static Client instance;
         private static Inbox inbox;
-        public BoxNames boxNames { get; private set; }
         private Client()
         {
             if (inbox is null) throw new Exception("Параметры почтового ящика не заполнены!");
-            SetServer(inbox.EmailServer);
         }
         /// <summary>
         /// Задать параметры перед созданием экземпляра класса!
@@ -38,64 +36,31 @@ namespace AMail
             }
             return instance;
         }
-        private void SetServer(string emailServer)
+        public List<MimeMessage> LoginFirst()
         {
-            switch (emailServer)
+            var messages = new List<MimeMessage>();
+            using (var client = new ImapClient())
             {
-                case "gmail.com":
-                    boxNames = new BoxNames()
-                    {
-                        Drafts = "[Gmail]/Drafts",
-                        Sent = "[Gmail]/Sent Mail",
-                        Trash = "[Gmail]/Trash"
-                    };
-                    break;
-                case "mail.ru":
-                    boxNames = new BoxNames()
-                    {
-                        Drafts = "Черновики",
-                        Sent = "Отправленные",
-                        Trash = "Корзина"
-                    };
-                    break;
-                case "yandex.ru":
-                    boxNames = new BoxNames()
-                    {
-                        Drafts = "Drafts",
-                        Sent = "Sent",
-                        Trash = "Trash"
-                    };
-                    break;
-                default:
-                    throw new Exception("Unknown email server!");
-            }
-        }
-        public bool LoginFirst()
-        {
-            try
-            {
-                using (var client = new ImapClient())
-                {
-                    client.Connect($"imap.{inbox.EmailServer}", inbox.PortIMAP,
-                        SecureSocketOptions.SslOnConnect);
-                    client.Authenticate(inbox.Login, Encoding.Default.GetString(inbox.Password));
-                    client.Inbox.Open(FolderAccess.ReadOnly);
+                client.Connect($"imap.{inbox.EmailServer}", inbox.PortIMAP,
+                    SecureSocketOptions.SslOnConnect);
+                client.Authenticate(inbox.Login, Encoding.Default.GetString(inbox.Password));
+                client.Inbox.Open(FolderAccess.ReadOnly);
 
-                    client.Disconnect(true);
+                Helper.CreateDirs(inbox.Login);
+                var uids = new List<UniqueId>(client.Inbox.Search(SearchQuery.All));
+                int lettersCount = 50;
+                if (uids.Count > lettersCount)
+                {
+                    uids = uids.GetRange(uids.Count - lettersCount, lettersCount);
                 }
-                return true;
+                foreach (var uid in uids)
+                {
+                    messages.Add(client.Inbox.GetMessage(uid));
+                }
+                client.Disconnect(true);
             }
-            catch (Exception ex)
-            {
-                return false;
-            }
+            return messages;
         }
         
-    }
-    struct BoxNames
-    {
-        public string Drafts;
-        public string Sent;
-        public string Trash;
     }
 }

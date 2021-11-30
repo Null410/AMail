@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -9,12 +10,35 @@ namespace AMail
     static class Helper
     {
         public const string IndoxesDir = "Inboxes";
+        public const string ECPKeys = "ECPKeys";
         public const string SystemFile = "SystemData.dat";
+        public static string GetInboxDir(string login)
+        {
+            return $@"{IndoxesDir}\{login}";
+        }
+        public const string Incoming = "Входящие";
+        public const string Outbox = "Отправленные";
+        public const string Drafts = "Черновики";
+        public const string Trash = "Корзина";
+        /// <summary>
+        /// Создает/пересоздает каталог папок для пользователя, включая корневую папку аккаунта
+        /// </summary>
+        /// <param name="login">Логин аккаунта</param>
+        public static void CreateDirs(string login)
+        {
+            var inboxDir = GetInboxDir(login);
+            if (Directory.Exists(inboxDir))
+            {
+                Directory.Delete(inboxDir, true);
+            }
+            Directory.CreateDirectory(inboxDir);
+            Directory.CreateDirectory($@"{inboxDir}\{ECPKeys}");
+        }
         public static List<string> GetBoxes()
         {
             return new List<string>() 
             {
-                "Входящие","Отправленные","Черновики", "Корзина"
+                Incoming, Outbox, Drafts, Trash
             };
         }
         public static List<string> GetServers()

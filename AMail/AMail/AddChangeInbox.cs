@@ -13,6 +13,7 @@ namespace AMail
         public AddChangeInbox(Inbox inbox = null)
         {
             InitializeComponent();
+            LoadServers();
             InitializeForm(inbox != null);
             SetParams(inbox);
         }
@@ -66,8 +67,8 @@ namespace AMail
         private void add_button_Click(object sender, EventArgs e)
         {
             var server = (int) server_cb.SelectedValue;
-            string login = $"{textBox1.Text}@{server_cb.Text}";
-            ResultInbox = new Inbox(textBox1.Text.Trim(), 
+            string login = $"{textBox1.Text.Trim()}@{server_cb.Text}";
+            ResultInbox = new Inbox(login, 
                 Encoding.Default.GetBytes(textBox2.Text), server_cb.Text, 
                 (int)imap_cb.SelectedItem,
                 (int)smtp_cb.SelectedItem, 
@@ -77,7 +78,6 @@ namespace AMail
 
         private void AddChangeInbox_Load(object sender, EventArgs e)
         {
-            LoadServers();
             imap_cb.DataSource = Helper.GetImapPorts();
             smtp_cb.DataSource = Helper.GetSmtpPorts();
             pop3_cb.DataSource = Helper.GetPop3Ports();
