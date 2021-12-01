@@ -6,25 +6,23 @@ namespace AMail
     {
         public string Login;
         public byte[] Password;
-        public string EmailServer { get; private set; }
+        public string ServerIMAP;
+        public string ServerSMTP;
+        public string ServerPOP3;
         public int PortIMAP;
         public int PortSMTP;
         public int PortPOP3;
-        public Inbox(string login, byte[] password, string emailServer,
-            int portIMAP, int portSMTP, int portPOP3)
+        public Inbox(string login, byte[] password, string serverIMAP, string serverSMTP, 
+            string serverPOP3, int portIMAP, int portSMTP, int portPOP3)
         {
             Login = login;
             Password = password;
-            SetServer(emailServer);
+            ServerIMAP = serverIMAP;
+            ServerSMTP = serverSMTP;
+            ServerPOP3 = serverPOP3;
             PortIMAP = portIMAP;
             PortSMTP = portSMTP;
             PortPOP3 = portPOP3;
-        }
-        public void SetServer(string emailServer)
-        {
-            if (!Helper.GetServers().Contains(emailServer))
-                throw new Exception("Unknown email server!");
-            EmailServer = emailServer;
         }
     }
 }

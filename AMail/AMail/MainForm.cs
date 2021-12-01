@@ -14,14 +14,65 @@ namespace AMail
     public partial class MainForm : Form
     {
         private SystemData systemData;
+        private int selectedInboxId;
+        private int selectedBoxId;
         public MainForm(SystemData systemData)
         {
             InitializeComponent();
+            InitializeDirs();
+            InitializeInboxes();
+            selectedInboxId = selectedBoxId = 0;
             toolStripProgressBar1.Style = ProgressBarStyle.Marquee;
             toolStripProgressBar1.Visible = false;
             this.systemData = systemData;
         }
-
+        private void InitializeDirs()
+        {
+            try
+            {
+                var sql = "SELECT id, name FROM boxes";
+                var adapter = new SqlDataAdapter(sql, Database.GetInstance().connection);
+                var dt = new DataTable();
+                adapter.Fill(dt);
+                dirs_dgv.DataSource = dt;
+                dirs_dgv.Columns[0].Visible = false;
+                dirs_dgv.Columns[1].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                dirs_dgv.ClearSelection();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message,
+                "Ошибка",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+                Close();
+            }
+        }
+        private void InitializeInboxes()
+        {
+            try
+            {
+                var sql = "SELECT id, login FROM inboxes ORDER BY login";
+                var adapter = new SqlDataAdapter(sql, Database.GetInstance().connection);
+                var dt = new DataTable();
+                adapter.Fill(dt);
+                //inboxes_dgv.DataSource = null;
+                inboxes_dgv.DataSource = dt;
+                //inboxes_dgv.Update();
+                //inboxes_dgv.Refresh();
+                inboxes_dgv.Columns[0].Visible = false;
+                inboxes_dgv.Columns[1].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                inboxes_dgv.ClearSelection();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message,
+                "Ошибка",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+                Close();
+            }
+        }
         private void statusStrip1_SizeChanged(object sender, EventArgs e)
         {
             FixProgressBarSize();
@@ -35,6 +86,8 @@ namespace AMail
         {
             FixProgressBarSize();
             toolStripProgressBar1.Visible = false;
+            dirs_dgv.ClearSelection();
+            inboxes_dgv.ClearSelection();
         }
 
         private void addInbox_btn_Click(object sender, EventArgs e)
@@ -65,6 +118,7 @@ namespace AMail
                     if (isLogin)
                         break; 
                 } while (true);
+                InitializeInboxes();
                 MessageBox.Show("Аккаунт добавлен!",
                             "Успешно",
                             MessageBoxButtons.OK,
@@ -75,14 +129,13 @@ namespace AMail
         {
             if (isEnabled)
             {
-
                 toolStripProgressBar1.Visible = false;
-                form_p.Enabled = menuStrip1.Enabled = true;
+                form_sc.Enabled = menuStrip1.Enabled = true;
                 Text = "AMail";
                 return;
             }
             Text = "Выполнение операции...";
-            form_p.Enabled = menuStrip1.Enabled = false;
+            form_sc.Enabled = menuStrip1.Enabled = false;
             toolStripProgressBar1.Visible = true;
         }
         private bool Login(Inbox inbox)
@@ -149,6 +202,85 @@ namespace AMail
                 return false;
             }
             return true;
+        }
+
+        private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (!form_sc.Enabled)
+            {
+                e.Cancel = true;
+                return;
+            }
+            Application.Exit();
+        }
+
+        private void dirs_dgv_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            selectedBoxId = (int)dirs_dgv.Rows[e.RowIndex].Cells[0].Value;
+            string boxName = dirs_dgv.Rows[e.RowIndex].Cells[1].Value.ToString();
+            button3.Visible = String.Equals(boxName, Helper.Incoming);
+            LoadBoxMessages(selectedBoxId, selectedInboxId);
+            label1.Text = $"{boxName}:";
+        }
+        private void LoadBoxMessages(int boxId, int inboxId, string addressesName = "Отправитель")
+        {
+            if (selectedInboxId == 0) return;
+            mails_lv.Items.Clear();
+            mails_lv.Columns[1].Text = addressesName;
+            try
+            {
+                var sql = "SELECT l.id, subject, address FROM letters l" +
+                    " INNER JOIN boxes b ON l.box_id = b.id" +
+                    " WHERE inbox_id = @inbox_id AND box_id = @box_id ORDER BY l.id DESC;";
+                var cmd = new SqlCommand(sql, Database.GetInstance().connection);
+                cmd.Parameters.AddWithValue("@inbox_id", inboxId);
+                cmd.Parameters.AddWithValue("@box_id", boxId);
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        var lvi = new ListViewItem(reader.GetString(1));
+                        lvi.SubItems.Add(reader.GetString(2));
+                        lvi.SubItems.Add(reader.GetInt32(0).ToString());
+                        mails_lv.Items.Add(lvi);
+                    }
+                    reader.Close();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message,
+                "Ошибка",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            }
+        }
+        private void inboxes_dgv_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            selectedInboxId = (int) inboxes_dgv.Rows[e.RowIndex].Cells[0].Value;
+            SetText(inboxes_dgv.Rows[e.RowIndex].Cells[1].Value.ToString());
+            try
+            {
+                selectedBoxId = Database.GetInstance().GetBoxId(Helper.Incoming);
+                label1.Text = "Входящие:";
+                button3.Visible = true;
+                LoadBoxMessages(selectedBoxId, selectedInboxId);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message,
+                "Ошибка",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            }
+        }
+        private void SetText(string address)
+        {
+            Text = $"AMail: {address}";
+        }
+        private void button3_Click(object sender, EventArgs e)
+        {
+            
         }
     }
 }

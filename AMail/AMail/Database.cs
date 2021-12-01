@@ -106,16 +106,20 @@ namespace AMail
             var cmd = new SqlCommand(sql, connection);
             cmd.Transaction = transaction;
             var id = Int32.Parse(cmd.ExecuteScalar().ToString());
-            sql = "INSERT INTO inboxes (id, login, password, server_id," +
+            sql = "INSERT INTO inboxes (id, login, password, " +
+                " imap_server, smtp_server, pop3_server," +
                 " imap_port, smtp_port, pop3_port)" +
                 " VALUES (@id, @login, @password," +
-                $" (SELECT id FROM servers WHERE name = '{inbox.EmailServer}')," +
+                " @imap_server, @smtp_server, @pop3_server," +
                 " @imap, @smtp, @pop3)";
             cmd = new SqlCommand(sql, connection);
             cmd.Transaction = transaction;
             cmd.Parameters.AddWithValue("@id", id);
             cmd.Parameters.AddWithValue("@login", inbox.Login);
             cmd.Parameters.AddWithValue("@password", inbox.Password);
+            cmd.Parameters.AddWithValue("@imap_server", inbox.ServerIMAP);
+            cmd.Parameters.AddWithValue("@smtp_server", inbox.ServerSMTP);
+            cmd.Parameters.AddWithValue("@pop3_server", inbox.ServerPOP3);
             cmd.Parameters.AddWithValue("@imap", inbox.PortIMAP);
             cmd.Parameters.AddWithValue("@smtp", inbox.PortSMTP);
             cmd.Parameters.AddWithValue("@pop3", inbox.PortPOP3);

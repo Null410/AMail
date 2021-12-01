@@ -1,5 +1,6 @@
 ﻿using MailKit;
 using MailKit.Net.Imap;
+using MailKit.Net.Pop3;
 using MailKit.Search;
 using MailKit.Security;
 using MimeKit;
@@ -41,11 +42,22 @@ namespace AMail
             var messages = new List<MimeMessage>();
             using (var client = new ImapClient())
             {
-                client.Connect($"imap.{inbox.EmailServer}", inbox.PortIMAP,
-                    SecureSocketOptions.SslOnConnect);
-                client.Authenticate(inbox.Login, Encoding.Default.GetString(inbox.Password));
+                using (var clientPOP = new Pop3Client())
+                {
+                    clientPOP.Connect(inbox.ServerPOP3, inbox.PortPOP3,
+                        SecureSocketOptions.SslOnConnect);
+                    client.Connect(inbox.ServerIMAP, inbox.PortIMAP,
+                        SecureSocketOptions.SslOnConnect);
+                    var password = Encoding.Default.GetString(inbox.Password);
+                    clientPOP.Authenticate(inbox.Login, password);
+                    client.Authenticate(inbox.Login, password);
+                    for (int i = 0; i < clientPOP.Count; i++)
+                    {
+                        clientPOP.DeleteMessage(i);
+                    }
+                    clientPOP.Disconnect(true);
+                }
                 client.Inbox.Open(FolderAccess.ReadOnly);
-
                 Helper.CreateDirs(inbox.Login);
                 var uids = new List<UniqueId>(client.Inbox.Search(SearchQuery.All));
                 int lettersCount = 50;
@@ -61,6 +73,27 @@ namespace AMail
             }
             return messages;
         }
-        
+        public List<MimeMessage> GetNewMessages()
+        {
+            var messages = new List<MimeMessage>();
+            using (var client = new Pop3Client())
+            {
+                client.Connect(inbox.ServerPOP3, inbox.PortPOP3,
+                        SecureSocketOptions.SslOnConnect);
+                var password = Encoding.Default.GetString(inbox.Password);
+                client.Authenticate(inbox.Login, password);
+                for (int i = 0; i < client.Count; i++)
+                {
+                    messages.Add(client.GetMessage(i));
+                    client.DeleteMessage(i);
+                }
+                client.Disconnect(true);
+                return messages;
+            }
+        }
+        public Inbox GetInbox(int id)
+        {
+            return null;
+        }        
     }
 }

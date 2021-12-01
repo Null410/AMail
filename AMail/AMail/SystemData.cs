@@ -13,14 +13,12 @@ namespace AMail
     public class SystemData
     {
         private byte[] PasswordHash { get; set; }
-        public int SelectedInboxId { get; set; }
         [NonSerialized]
         private string clientPassword;
         public SystemData(string password)
         {
             clientPassword = password;
             PasswordHash = Helper.GetHash(clientPassword, HashFunction.SHA512);
-            SelectedInboxId = 0;
         }
         public bool TrySetPassword(string password)
         {

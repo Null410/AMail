@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows.Forms;
 using System.IO;
+using System.Threading.Tasks;
 
 namespace AMail
 {
@@ -11,6 +12,11 @@ namespace AMail
         {
             InitializeComponent();
             InitializeForm(File.Exists(Helper.SystemFile));
+        }
+        private void FormEnabled(bool isEnabled = true)
+        {
+            Enabled = isEnabled;
+            progressBar1.Visible = !isEnabled;
         }
         void InitializeForm(bool isEnter)
         {
@@ -53,19 +59,13 @@ namespace AMail
             OpenMainForm();
             
         }
-        private void reg_button_Click(object sender, EventArgs e)
+        private async void reg_button_Click(object sender, EventArgs e)
         {
             try
             {
-                string password = textBox1.Text;
-                var systemData = new SystemData(password);
-                systemData.SaveData();
-                if (Directory.Exists(Helper.IndoxesDir))
-                {
-                    Directory.Delete(Helper.IndoxesDir, true);
-                }
-                Directory.CreateDirectory(Helper.IndoxesDir);
-                Database.GetInstance().DeleteInboxes();
+                FormEnabled(false);
+                await Task.Run(() => RegUser());
+                FormEnabled();
             }
             catch(Exception ex)
             {
@@ -82,15 +82,30 @@ namespace AMail
                MessageBoxIcon.Information);
             OpenMainForm();
         }
-        void OpenMainForm()
+        private void RegUser()
         {
+            string password = textBox1.Text;
+            systemData = new SystemData(password);
+            systemData.SaveData();
+            if (Directory.Exists(Helper.IndoxesDir))
+            {
+                Directory.Delete(Helper.IndoxesDir, true);
+            }
+            Directory.CreateDirectory(Helper.IndoxesDir);
+            Database.GetInstance().DeleteInboxes();
+        }
+        private async void OpenMainForm()
+        {
+            FormEnabled(false);
+            await Task.Run(() => Database.GetInstance());
             textBox1.Clear();
             Hide();
             _ = new MainForm(systemData).ShowDialog();
             Close();
         }
 
-        private void сброситьПарольToolStripMenuItem_Click(object sender, EventArgs e)
+
+        private async void сброситьПарольToolStripMenuItem_Click(object sender, EventArgs e)
         {
             var answer = MessageBox.Show("Все данные будут потеряны! Сбросить пароль?",
                "Сброс пароля",
@@ -99,15 +114,9 @@ namespace AMail
             if (answer != DialogResult.Yes) return;
             try
             {
-                Database.GetInstance().DeleteInboxes(); 
-                if (File.Exists(Helper.SystemFile))
-                {
-                    File.Delete(Helper.SystemFile);
-                }
-                if (Directory.Exists(Helper.IndoxesDir))
-                {
-                    Directory.Delete(Helper.IndoxesDir, true);
-                }
+                FormEnabled(false);
+                await Task.Run(() => ResetPassword());
+                FormEnabled();
             }
             catch (Exception ex)
             {
@@ -125,6 +134,18 @@ namespace AMail
                MessageBoxButtons.OK,
                MessageBoxIcon.Information);
 
+        }
+        private void ResetPassword()
+        {
+            Database.GetInstance().DeleteInboxes();
+            if (File.Exists(Helper.SystemFile))
+            {
+                File.Delete(Helper.SystemFile);
+            }
+            if (Directory.Exists(Helper.IndoxesDir))
+            {
+                Directory.Delete(Helper.IndoxesDir, true);
+            }
         }
 
         private void выходToolStripMenuItem_Click(object sender, EventArgs e)
