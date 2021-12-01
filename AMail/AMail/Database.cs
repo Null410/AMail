@@ -146,5 +146,46 @@ namespace AMail
             }
             return (int)cmd.ExecuteScalar();
         }
+        public Inbox GetInbox(int id)
+        {
+            var inbox = new Inbox();
+            var sql = $"SELECT login, password, imap_server, smtp_server, pop3_server," +
+                $"imap_port, smtp_port, pop3_port FROM inboxes WHERE id = {id}";
+            var cmd = new SqlCommand(sql, connection);
+            using(var reader = cmd.ExecuteReader())
+            {
+                
+                if (reader.Read())
+                {
+                    inbox.Login = reader.GetString(0);
+                    inbox.Password = (byte[])reader.GetValue(1);
+                    inbox.ServerIMAP = reader.GetString(2);
+                    inbox.ServerSMTP = reader.GetString(3);
+                    inbox.ServerPOP3 = reader.GetString(4);
+                    inbox.PortIMAP = reader.GetInt32(5);
+                    inbox.PortSMTP = reader.GetInt32(6);
+                    inbox.PortPOP3 = reader.GetInt32(7);
+                }
+                reader.Close();
+            }
+            return inbox;
+        }
+        public void AddLetter(int letterId, int inboxId, string subject,
+            string address, int boxId, string messagePath, SqlTransaction transaction = null)
+        {
+            var sql = "INSERT INTO letters (id, inbox_id, subject, address," +
+                " box_id, message_path)" +
+                " VALUES (@id, @inbox_id, @subject, @address, @box_id, @messagePath)";
+            var cmd = new SqlCommand(sql, Database.GetInstance().connection);
+            if (transaction != null)
+                cmd.Transaction = transaction;
+            cmd.Parameters.AddWithValue("@id", letterId);
+            cmd.Parameters.AddWithValue("@inbox_id", inboxId);
+            cmd.Parameters.AddWithValue("@subject", subject);
+            cmd.Parameters.AddWithValue("@address", address);
+            cmd.Parameters.AddWithValue("@box_id", boxId);
+            cmd.Parameters.AddWithValue("@messagePath", messagePath);
+            cmd.ExecuteNonQuery();
+        }
     }
 }

@@ -24,5 +24,6 @@ namespace AMail
             PortSMTP = portSMTP;
             PortPOP3 = portPOP3;
         }
+        public Inbox() { }
     }
 }

@@ -16,11 +16,13 @@ namespace AMail
         private SystemData systemData;
         private int selectedInboxId;
         private int selectedBoxId;
+        private Inbox selectedInbox;
         public MainForm(SystemData systemData)
         {
             InitializeComponent();
             InitializeDirs();
             InitializeInboxes();
+            selectedInbox = null;
             selectedInboxId = selectedBoxId = 0;
             toolStripProgressBar1.Style = ProgressBarStyle.Marquee;
             toolStripProgressBar1.Visible = false;
@@ -112,9 +114,9 @@ namespace AMail
                             MessageBoxIcon.Warning);
                         continue;
                     }
-                    SetFormEnabled(false);
+                    FormEnabled(false);
                     var isLogin = await Task.Run(() => Login(addInbox.ResultInbox));
-                    SetFormEnabled(true);
+                    FormEnabled(true);
                     if (isLogin)
                         break; 
                 } while (true);
@@ -125,13 +127,14 @@ namespace AMail
                             MessageBoxIcon.Information);
             }
         }
-        private void SetFormEnabled(bool isEnabled)
+        private void FormEnabled(bool isEnabled = true)
         {
             if (isEnabled)
             {
                 toolStripProgressBar1.Visible = false;
                 form_sc.Enabled = menuStrip1.Enabled = true;
-                Text = "AMail";
+                if (selectedInbox != null)
+                    SetText(selectedInbox.Login);
                 return;
             }
             Text = "Выполнение операции...";
@@ -175,18 +178,9 @@ namespace AMail
                     message.WriteTo(messagePath);
                     //добавляем в базу
                     var boxId = Database.GetInstance().GetBoxId(Helper.Incoming, transaction);
-                    var sql = "INSERT INTO letters (id, inbox_id, subject, address," +
-                        " box_id, message_path)" +
-                        " VALUES (@id, @inbox_id, @subject, @address, @box_id, @messagePath)";
-                    var cmd = new SqlCommand(sql, Database.GetInstance().connection);
-                    cmd.Transaction = transaction;
-                    cmd.Parameters.AddWithValue("@id", letterId);
-                    cmd.Parameters.AddWithValue("@inbox_id", inboxId);
-                    cmd.Parameters.AddWithValue("@subject", message.Subject);
-                    cmd.Parameters.AddWithValue("@address", message.From.Mailboxes.FirstOrDefault().Address);
-                    cmd.Parameters.AddWithValue("@box_id", boxId);
-                    cmd.Parameters.AddWithValue("@messagePath", messagePath);
-                    cmd.ExecuteNonQuery();
+                    Database.GetInstance().AddLetter(letterId, inboxId, message.Subject,
+                        message.From.Mailboxes.FirstOrDefault().Address,
+                        boxId, messagePath, transaction);
                 }
                 transaction.Commit();
             }
@@ -239,7 +233,10 @@ namespace AMail
                 {
                     while (reader.Read())
                     {
-                        var lvi = new ListViewItem(reader.GetString(1));
+                        var subject = reader.GetString(1);
+                        if (subject.Trim().Length == 0)
+                            subject = "(без темы)";
+                        var lvi = new ListViewItem(subject);
                         lvi.SubItems.Add(reader.GetString(2));
                         lvi.SubItems.Add(reader.GetInt32(0).ToString());
                         mails_lv.Items.Add(lvi);
@@ -264,6 +261,9 @@ namespace AMail
                 selectedBoxId = Database.GetInstance().GetBoxId(Helper.Incoming);
                 label1.Text = "Входящие:";
                 button3.Visible = true;
+                selectedInbox = Database.GetInstance().GetInbox(selectedInboxId);
+                selectedInbox.Password = systemData.DecryptInboxPassword(selectedInbox.Password);
+                Client.SetInboxParameters(selectedInbox);
                 LoadBoxMessages(selectedBoxId, selectedInboxId);
             }
             catch (Exception ex)
@@ -274,13 +274,46 @@ namespace AMail
                 MessageBoxIcon.Error);
             }
         }
-        private void SetText(string address)
+        private void SetText(string address = null)
         {
-            Text = $"AMail: {address}";
+            Text = "AMail";
+            if (address != null)
+            {
+                Text += $": {address}";
+            }
         }
-        private void button3_Click(object sender, EventArgs e)
+        private async void button3_Click(object sender, EventArgs e)
         {
-            
+            try
+            {
+                FormEnabled(false);
+                await Task.Run(() => ResetIncoming());
+                LoadBoxMessages(selectedBoxId, selectedInboxId);
+                FormEnabled(true);
+            }
+            catch(Exception ex) 
+            {
+                MessageBox.Show(ex.Message,
+                "Ошибка",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            }
+        }
+        private void ResetIncoming()
+        {
+            var messages = Client.GetInstance().GetNewMessages();
+            foreach (var message in messages)
+            {
+                //получаем id сообщения
+                int letterId = Database.GetInstance().GetNewLetterId();
+                //сохраняем сообщение
+                var messagePath = $@"{Helper.GetInboxDir(selectedInbox.Login)}\{letterId}.eml";
+                message.WriteTo(messagePath);
+                //добавляем в базу
+                var boxId = Database.GetInstance().GetBoxId(Helper.Incoming);
+                Database.GetInstance().AddLetter(letterId, selectedInboxId, message.Subject,
+                    message.From.Mailboxes.FirstOrDefault().Address, boxId, messagePath);
+            }
         }
     }
 }
