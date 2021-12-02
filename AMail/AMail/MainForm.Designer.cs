@@ -190,6 +190,7 @@
             this.cngInbox_btn.TabStop = false;
             this.cngInbox_btn.Text = "Изменить параметры подключения";
             this.cngInbox_btn.UseVisualStyleBackColor = true;
+            this.cngInbox_btn.Click += new System.EventHandler(this.cngInbox_btn_Click);
             // 
             // dltInbox_btn
             // 
@@ -282,6 +283,7 @@
             this.Controls.Add(this.menuStrip1);
             this.MainMenuStrip = this.menuStrip1;
             this.Name = "MainForm";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "AMail";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainForm_FormClosing);
             this.Load += new System.EventHandler(this.MainForm_Load);

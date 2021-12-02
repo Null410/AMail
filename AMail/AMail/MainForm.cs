@@ -133,8 +133,7 @@ namespace AMail
             {
                 toolStripProgressBar1.Visible = false;
                 form_sc.Enabled = menuStrip1.Enabled = true;
-                if (selectedInbox != null)
-                    SetText(selectedInbox.Login);
+                SetText(selectedInbox != null ? selectedInbox.Login : null);
                 return;
             }
             Text = "Выполнение операции...";
@@ -362,6 +361,60 @@ namespace AMail
                         "Успешно",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
+        }
+        private async void cngInbox_btn_Click(object sender, EventArgs e)
+        {
+            if (inboxes_dgv.SelectedRows.Count == 0) return;
+            var inboxId = (int)inboxes_dgv.SelectedRows[0].Cells[0].Value;
+            try 
+            { 
+                var inbox = Database.GetInstance().GetInbox(inboxId);
+                inbox.Password = systemData.DecryptInboxPassword(inbox.Password);
+                using (var changeInbox = new AddChangeInbox(inbox))
+                {
+                    do 
+                    { 
+                        var result = changeInbox.ShowDialog();
+                        if (result != DialogResult.Yes)
+                            return;
+                        FormEnabled(false);
+                        var isChange = await Task.Run(() => ChangeInbox(inboxId,
+                            changeInbox.ResultInbox));
+                        FormEnabled(true);
+                        if (isChange) break;
+                    } while (true);
+                    InitializeInboxes();
+                    MessageBox.Show("Аккаунт измененён!",
+                                "Успешно",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message,
+                "Ошибка",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            }
+        }
+        private bool ChangeInbox(int inboxId, Inbox inbox)
+        {
+            try
+            {
+                Client.TryLogin(inbox);
+                inbox.Password = systemData.EncryptInboxPassword(inbox.Password);
+                Database.GetInstance().ChangeInbox(inboxId, inbox);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Проверьте данные и подключение к интернету:\n" + ex.Message,
+                            "Ошибка",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                return false;
+            }
+            return true;
         }
     }
 }

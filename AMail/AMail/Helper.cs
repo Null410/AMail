@@ -20,6 +20,10 @@ namespace AMail
         public const string Outbox = "Отправленные";
         public const string Drafts = "Черновики";
         public const string Trash = "Корзина";
+
+        public const int ImapPort = 993;
+        public const int SmtpPort = 465;
+        public const int Pop3Port = 995;
         /// <summary>
         /// Создает/пересоздает каталог папок для пользователя, включая корневую папку аккаунта
         /// </summary>

@@ -73,6 +73,17 @@ namespace AMail
             }
             return messages;
         }
+        public static void TryLogin(Inbox inbox)
+        {
+            using (var client = new ImapClient())
+            {
+                client.Connect(inbox.ServerIMAP, inbox.PortIMAP,
+                        SecureSocketOptions.SslOnConnect);
+                var password = Encoding.Default.GetString(inbox.Password);
+                client.Authenticate(inbox.Login, password);
+                client.Disconnect(true);
+            }
+        }
         public List<MimeMessage> GetNewMessages()
         {
             var messages = new List<MimeMessage>();

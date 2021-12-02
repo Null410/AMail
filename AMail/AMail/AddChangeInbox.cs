@@ -19,25 +19,35 @@ namespace AMail
         }
         public void InitializeForm(bool isChange = false)
         {
+            button1.Click += button_Click;
             if (isChange)
             {
                 Text = "Изменить параметры";
                 button1.Text = "Изменить";
-                button1.Click += change_button_Click;
+                login_tb.ReadOnly = true;
                 return;
             }
             Text = "Задать параметры";
             button1.Text = "Добавить";
-            button1.Click += add_button_Click;
+            SetDefaultPorts();
         }
         private void SetParams(Inbox inbox)
         {
             if (inbox == null) return;
             login_tb.Text = inbox.Login;
             password_tb.Text = Encoding.Default.GetString(inbox.Password);
-            imap_cb.SelectedIndex = imap_cb.Items.IndexOf(inbox.PortIMAP.ToString());
-            smtp_cb.SelectedIndex = smtp_cb.Items.IndexOf(inbox.PortSMTP.ToString());
-            pop3_cb.SelectedIndex = pop3_cb.Items.IndexOf(inbox.PortPOP3.ToString());
+            imap_tb.Text = inbox.ServerIMAP;
+            smtp_tb.Text = inbox.ServerSMTP;
+            pop3_tb.Text = inbox.ServerPOP3;
+            imap_nud.Value = inbox.PortIMAP;
+            smtp_nud.Value = inbox.PortSMTP;
+            pop3_nud.Value = inbox.PortPOP3;
+        }
+        private void SetDefaultPorts()
+        {
+            imap_nud.Value = Helper.ImapPort;
+            smtp_nud.Value = Helper.SmtpPort;
+            pop3_nud.Value = Helper.Pop3Port;
         }
         private bool FieldsValid()
         {
@@ -61,41 +71,33 @@ namespace AMail
         {
             if (!checkBox1.Checked)
             {
-                imap_cb.Enabled = pop3_cb.Enabled = smtp_cb.Enabled = true; 
+                imap_nud.Enabled = pop3_nud.Enabled = smtp_nud.Enabled = true; 
                 return;
             }
-            imap_cb.SelectedIndex = pop3_cb.SelectedIndex = smtp_cb.SelectedIndex = 0;
-            imap_cb.Enabled = pop3_cb.Enabled = smtp_cb.Enabled = false;
+            SetDefaultPorts();
+            imap_nud.Enabled = pop3_nud.Enabled = smtp_nud.Enabled = false;
         }
-        private void change_button_Click(object sender, EventArgs e)
+        private void button_Click(object sender, EventArgs e)
         {
-
+            ResultInbox = GetResultInbox();
+            DialogResult = DialogResult.Yes;
         }
-        private void add_button_Click(object sender, EventArgs e)
+        private Inbox GetResultInbox()
         {
-            ResultInbox = new Inbox(login_tb.Text.Trim(),
+            return new Inbox(login_tb.Text.Trim(),
                 Encoding.Default.GetBytes(password_tb.Text),
                 imap_tb.Text.Trim(),
                 smtp_tb.Text.Trim(),
                 pop3_tb.Text.Trim(),
-                (int)imap_cb.SelectedItem,
-                (int)smtp_cb.SelectedItem,
-                (int)pop3_cb.SelectedItem); 
-            DialogResult = DialogResult.Yes;
+                (int)imap_nud.Value,
+                (int)smtp_nud.Value,
+                (int)pop3_nud.Value);
         }
 
-        private void AddChangeInbox_Load(object sender, EventArgs e)
-        {
-            imap_cb.DataSource = Helper.GetImapPorts();
-            smtp_cb.DataSource = Helper.GetSmtpPorts();
-            pop3_cb.DataSource = Helper.GetPop3Ports();
-            imap_cb.SelectedIndex = pop3_cb.SelectedIndex
-                = smtp_cb.SelectedIndex = 0;
-        }
         private void LoadServers()
         {
             server_cb.Items.Add("настраиваемые");
-            foreach(var server in Helper.GetServers())
+            foreach (var server in Helper.GetServers())
             {
                 server_cb.Items.Add(server);
             }

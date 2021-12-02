@@ -37,9 +37,6 @@
             this.label5 = new System.Windows.Forms.Label();
             this.label6 = new System.Windows.Forms.Label();
             this.password_tb = new System.Windows.Forms.TextBox();
-            this.smtp_cb = new System.Windows.Forms.ComboBox();
-            this.imap_cb = new System.Windows.Forms.ComboBox();
-            this.pop3_cb = new System.Windows.Forms.ComboBox();
             this.checkBox1 = new System.Windows.Forms.CheckBox();
             this.label7 = new System.Windows.Forms.Label();
             this.label9 = new System.Windows.Forms.Label();
@@ -50,7 +47,13 @@
             this.pop3_tb = new System.Windows.Forms.TextBox();
             this.server_cb = new System.Windows.Forms.ComboBox();
             this.button1 = new System.Windows.Forms.Button();
+            this.smtp_nud = new System.Windows.Forms.NumericUpDown();
+            this.imap_nud = new System.Windows.Forms.NumericUpDown();
+            this.pop3_nud = new System.Windows.Forms.NumericUpDown();
             this.tableLayoutPanel1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.smtp_nud)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.imap_nud)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pop3_nud)).BeginInit();
             this.SuspendLayout();
             // 
             // tableLayoutPanel1
@@ -69,9 +72,6 @@
             this.tableLayoutPanel1.Controls.Add(this.label5, 0, 8);
             this.tableLayoutPanel1.Controls.Add(this.label6, 0, 9);
             this.tableLayoutPanel1.Controls.Add(this.password_tb, 1, 1);
-            this.tableLayoutPanel1.Controls.Add(this.smtp_cb, 1, 7);
-            this.tableLayoutPanel1.Controls.Add(this.imap_cb, 1, 8);
-            this.tableLayoutPanel1.Controls.Add(this.pop3_cb, 1, 9);
             this.tableLayoutPanel1.Controls.Add(this.checkBox1, 1, 6);
             this.tableLayoutPanel1.Controls.Add(this.label7, 0, 2);
             this.tableLayoutPanel1.Controls.Add(this.label9, 0, 3);
@@ -81,6 +81,9 @@
             this.tableLayoutPanel1.Controls.Add(this.imap_tb, 1, 4);
             this.tableLayoutPanel1.Controls.Add(this.pop3_tb, 1, 5);
             this.tableLayoutPanel1.Controls.Add(this.server_cb, 1, 2);
+            this.tableLayoutPanel1.Controls.Add(this.smtp_nud, 1, 7);
+            this.tableLayoutPanel1.Controls.Add(this.imap_nud, 1, 8);
+            this.tableLayoutPanel1.Controls.Add(this.pop3_nud, 1, 9);
             this.tableLayoutPanel1.Location = new System.Drawing.Point(0, 3);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
             this.tableLayoutPanel1.RowCount = 10;
@@ -181,33 +184,6 @@
             this.password_tb.TabIndex = 7;
             this.password_tb.UseSystemPasswordChar = true;
             this.password_tb.TextChanged += new System.EventHandler(this.password_TextChanged);
-            // 
-            // smtp_cb
-            // 
-            this.smtp_cb.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.smtp_cb.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.smtp_cb.Location = new System.Drawing.Point(114, 192);
-            this.smtp_cb.Name = "smtp_cb";
-            this.smtp_cb.Size = new System.Drawing.Size(219, 21);
-            this.smtp_cb.TabIndex = 9;
-            // 
-            // imap_cb
-            // 
-            this.imap_cb.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.imap_cb.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.imap_cb.Location = new System.Drawing.Point(114, 219);
-            this.imap_cb.Name = "imap_cb";
-            this.imap_cb.Size = new System.Drawing.Size(219, 21);
-            this.imap_cb.TabIndex = 10;
-            // 
-            // pop3_cb
-            // 
-            this.pop3_cb.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pop3_cb.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.pop3_cb.Location = new System.Drawing.Point(114, 246);
-            this.pop3_cb.Name = "pop3_cb";
-            this.pop3_cb.Size = new System.Drawing.Size(219, 21);
-            this.pop3_cb.TabIndex = 11;
             // 
             // checkBox1
             // 
@@ -319,6 +295,45 @@
             this.button1.Text = "button1";
             this.button1.UseVisualStyleBackColor = true;
             // 
+            // smtp_nud
+            // 
+            this.smtp_nud.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.smtp_nud.Location = new System.Drawing.Point(114, 192);
+            this.smtp_nud.Maximum = new decimal(new int[] {
+            65536,
+            0,
+            0,
+            0});
+            this.smtp_nud.Name = "smtp_nud";
+            this.smtp_nud.Size = new System.Drawing.Size(219, 20);
+            this.smtp_nud.TabIndex = 23;
+            // 
+            // imap_nud
+            // 
+            this.imap_nud.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.imap_nud.Location = new System.Drawing.Point(114, 219);
+            this.imap_nud.Maximum = new decimal(new int[] {
+            65536,
+            0,
+            0,
+            0});
+            this.imap_nud.Name = "imap_nud";
+            this.imap_nud.Size = new System.Drawing.Size(219, 20);
+            this.imap_nud.TabIndex = 24;
+            // 
+            // pop3_nud
+            // 
+            this.pop3_nud.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pop3_nud.Location = new System.Drawing.Point(114, 246);
+            this.pop3_nud.Maximum = new decimal(new int[] {
+            65536,
+            0,
+            0,
+            0});
+            this.pop3_nud.Name = "pop3_nud";
+            this.pop3_nud.Size = new System.Drawing.Size(219, 20);
+            this.pop3_nud.TabIndex = 25;
+            // 
             // AddChangeInbox
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -328,10 +343,13 @@
             this.Controls.Add(this.tableLayoutPanel1);
             this.MinimumSize = new System.Drawing.Size(355, 345);
             this.Name = "AddChangeInbox";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "AddChangeInbox";
-            this.Load += new System.EventHandler(this.AddChangeInbox_Load);
             this.tableLayoutPanel1.ResumeLayout(false);
             this.tableLayoutPanel1.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.smtp_nud)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.imap_nud)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pop3_nud)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -348,17 +366,17 @@
         private System.Windows.Forms.TextBox login_tb;
         private System.Windows.Forms.TextBox password_tb;
         private System.Windows.Forms.Button button1;
-        private System.Windows.Forms.ComboBox pop3_cb;
         private System.Windows.Forms.CheckBox checkBox1;
         private System.Windows.Forms.Label label7;
         private System.Windows.Forms.Label label9;
         private System.Windows.Forms.Label label10;
         private System.Windows.Forms.Label label11;
-        private System.Windows.Forms.ComboBox smtp_cb;
-        private System.Windows.Forms.ComboBox imap_cb;
         private System.Windows.Forms.TextBox smtp_tb;
         private System.Windows.Forms.TextBox imap_tb;
         private System.Windows.Forms.TextBox pop3_tb;
         private System.Windows.Forms.ComboBox server_cb;
+        private System.Windows.Forms.NumericUpDown smtp_nud;
+        private System.Windows.Forms.NumericUpDown imap_nud;
+        private System.Windows.Forms.NumericUpDown pop3_nud;
     }
 }

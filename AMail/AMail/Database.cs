@@ -126,6 +126,28 @@ namespace AMail
             cmd.ExecuteNonQuery();
             return id;
         }
+        public void ChangeInbox(int inboxId, Inbox inbox)
+        {
+            var sql = "UPDATE inboxes SET" +
+                " password = @password," +
+                " imap_server = @imap_server," +
+                " smtp_server = @smtp_server," +
+                " pop3_server = @pop3_server," +
+                " imap_port = @imap," +
+                " smtp_port = @smtp," +
+                " pop3_port = @pop3" +
+                " WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@id", inboxId);
+            cmd.Parameters.AddWithValue("@password", inbox.Password);
+            cmd.Parameters.AddWithValue("@imap_server", inbox.ServerIMAP);
+            cmd.Parameters.AddWithValue("@smtp_server", inbox.ServerSMTP);
+            cmd.Parameters.AddWithValue("@pop3_server", inbox.ServerPOP3);
+            cmd.Parameters.AddWithValue("@imap", inbox.PortIMAP);
+            cmd.Parameters.AddWithValue("@smtp", inbox.PortSMTP);
+            cmd.Parameters.AddWithValue("@pop3", inbox.PortPOP3);
+            cmd.ExecuteNonQuery();
+        }
         public int GetNewLetterId(SqlTransaction transaction = null)
         {
             var sql = "SELECT NEXT VALUE FOR seq_letter";
