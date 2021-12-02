@@ -34,6 +34,14 @@ namespace AMail
             Directory.CreateDirectory(inboxDir);
             Directory.CreateDirectory($@"{inboxDir}\{ECPKeys}");
         }
+        public static void DeleteIboxDir(string login)
+        {
+            var inboxDir = GetInboxDir(login);
+            if (Directory.Exists(inboxDir))
+            {
+                Directory.Delete(inboxDir, true);
+            }
+        }
         public static List<string> GetBoxes()
         {
             return new List<string>() 

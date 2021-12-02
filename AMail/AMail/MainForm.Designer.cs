@@ -128,6 +128,7 @@
             this.dirs_dgv.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dirs_dgv.ColumnHeadersVisible = false;
             this.dirs_dgv.Location = new System.Drawing.Point(7, 310);
+            this.dirs_dgv.MultiSelect = false;
             this.dirs_dgv.Name = "dirs_dgv";
             this.dirs_dgv.ReadOnly = true;
             this.dirs_dgv.RowHeadersVisible = false;
@@ -150,6 +151,7 @@
             this.inboxes_dgv.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.inboxes_dgv.ColumnHeadersVisible = false;
             this.inboxes_dgv.Location = new System.Drawing.Point(7, 33);
+            this.inboxes_dgv.MultiSelect = false;
             this.inboxes_dgv.Name = "inboxes_dgv";
             this.inboxes_dgv.ReadOnly = true;
             this.inboxes_dgv.RowHeadersVisible = false;
@@ -184,7 +186,8 @@
             this.cngInbox_btn.Location = new System.Drawing.Point(7, 247);
             this.cngInbox_btn.Name = "cngInbox_btn";
             this.cngInbox_btn.Size = new System.Drawing.Size(210, 23);
-            this.cngInbox_btn.TabIndex = 5;
+            this.cngInbox_btn.TabIndex = 7;
+            this.cngInbox_btn.TabStop = false;
             this.cngInbox_btn.Text = "Изменить параметры подключения";
             this.cngInbox_btn.UseVisualStyleBackColor = true;
             // 
@@ -194,9 +197,11 @@
             this.dltInbox_btn.Location = new System.Drawing.Point(120, 218);
             this.dltInbox_btn.Name = "dltInbox_btn";
             this.dltInbox_btn.Size = new System.Drawing.Size(97, 23);
-            this.dltInbox_btn.TabIndex = 5;
+            this.dltInbox_btn.TabIndex = 6;
+            this.dltInbox_btn.TabStop = false;
             this.dltInbox_btn.Text = "Удалить";
             this.dltInbox_btn.UseVisualStyleBackColor = true;
+            this.dltInbox_btn.Click += new System.EventHandler(this.dltInbox_btn_Click);
             // 
             // addInbox_btn
             // 
@@ -205,6 +210,7 @@
             this.addInbox_btn.Name = "addInbox_btn";
             this.addInbox_btn.Size = new System.Drawing.Size(97, 23);
             this.addInbox_btn.TabIndex = 5;
+            this.addInbox_btn.TabStop = false;
             this.addInbox_btn.Text = "Добавить";
             this.addInbox_btn.UseVisualStyleBackColor = true;
             this.addInbox_btn.Click += new System.EventHandler(this.addInbox_btn_Click);
@@ -259,7 +265,8 @@
             this.button3.Location = new System.Drawing.Point(320, 4);
             this.button3.Name = "button3";
             this.button3.Size = new System.Drawing.Size(107, 23);
-            this.button3.TabIndex = 5;
+            this.button3.TabIndex = 8;
+            this.button3.TabStop = false;
             this.button3.Text = "Обновить";
             this.button3.UseVisualStyleBackColor = true;
             this.button3.Visible = false;

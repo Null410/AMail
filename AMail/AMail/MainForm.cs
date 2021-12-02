@@ -297,6 +297,7 @@ namespace AMail
                 "Ошибка",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
+                FormEnabled();
             }
         }
         private void ResetIncoming()
@@ -314,6 +315,53 @@ namespace AMail
                 Database.GetInstance().AddLetter(letterId, selectedInboxId, message.Subject,
                     message.From.Mailboxes.FirstOrDefault().Address, boxId, messagePath);
             }
+        }
+
+        private async void dltInbox_btn_Click(object sender, EventArgs e)
+        {
+            if (inboxes_dgv.SelectedRows.Count == 0) return;
+            var inboxId = (int)inboxes_dgv.SelectedRows[0].Cells[0].Value;
+            var inboxAddress = inboxes_dgv.SelectedRows[0].Cells[1].Value.ToString();
+            var result = MessageBox.Show($"Удалить также письма аккаунта {inboxAddress}?",
+                "Удаление аккаунта",
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question);
+            if (result == DialogResult.Cancel)
+                return;
+            bool rmvLetters = result == DialogResult.Yes;
+            try
+            {
+                FormEnabled(false);
+                await Task.Run(() => Database.GetInstance().DeleteInbox(inboxId));
+                if (rmvLetters)
+                {
+                    Helper.DeleteIboxDir(inboxAddress);
+                }
+                FormEnabled();
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show(ex.Message,
+                "Ошибка",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+                FormEnabled();
+                return;
+            }
+            //если выбран
+            if (inboxId == selectedInboxId)
+            {
+                mails_lv.Items.Clear();
+                label1.Text = "Письма:";
+                button3.Visible = false;
+                selectedBoxId = selectedBoxId = 0;
+                selectedInbox = null;
+            }
+            InitializeInboxes();
+            MessageBox.Show("Аккаунт удален!",
+                        "Успешно",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
         }
     }
 }
