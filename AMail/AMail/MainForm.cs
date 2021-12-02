@@ -144,9 +144,10 @@ namespace AMail
         {
             Client.SetInboxParameters(inbox);
             var messages = new List<MimeKit.MimeMessage>();
+            int lastUID;
             try
             {
-                messages = Client.GetInstance().LoginFirst();
+                messages = Client.GetInstance().LoginFirst(out lastUID);
                 if (messages == null)
                     return false;
                 //зашифровать пароль аккаунта
@@ -166,7 +167,7 @@ namespace AMail
                 //начать транзакцию (в случае ошибки откатиться, папка аккаунта удалится при создании)
                 transaction = Database.GetInstance().connection.BeginTransaction("AddInboxTransaction");
                 //добавить аккаунт
-                var inboxId = Database.GetInstance().AddInbox(inbox, transaction);
+                var inboxId = Database.GetInstance().AddInbox(inbox, lastUID, transaction);
                 //сохранить письма и добавить в базу
                 foreach (var message in messages)
                 {
@@ -283,15 +284,20 @@ namespace AMail
         }
         private async void button3_Click(object sender, EventArgs e)
         {
+            SqlTransaction transaction = null;
             try
             {
+                transaction = Database.GetInstance().connection.BeginTransaction("AddInboxTransaction");
                 FormEnabled(false);
-                await Task.Run(() => ResetIncoming());
+                await Task.Run(() => ResetIncoming(transaction));
+                transaction.Commit();
                 LoadBoxMessages(selectedBoxId, selectedInboxId);
-                FormEnabled(true);
+                FormEnabled();
             }
             catch(Exception ex) 
             {
+                if (transaction != null)
+                    transaction.Rollback();
                 MessageBox.Show(ex.Message,
                 "Ошибка",
                 MessageBoxButtons.OK,
@@ -299,20 +305,26 @@ namespace AMail
                 FormEnabled();
             }
         }
-        private void ResetIncoming()
+        private void ResetIncoming(SqlTransaction transaction)
         {
-            var messages = Client.GetInstance().GetNewMessages();
+            //получить последний UID 
+            int lastUID = Database.GetInstance().GetLastUID(selectedInboxId, transaction);
+            //получить сообщения
+            var messages = Client.GetInstance().GetNewMessages(ref lastUID);
             foreach (var message in messages)
             {
                 //получаем id сообщения
-                int letterId = Database.GetInstance().GetNewLetterId();
+                int letterId = Database.GetInstance().GetNewLetterId(transaction);
                 //сохраняем сообщение
                 var messagePath = $@"{Helper.GetInboxDir(selectedInbox.Login)}\{letterId}.eml";
                 message.WriteTo(messagePath);
                 //добавляем в базу
-                var boxId = Database.GetInstance().GetBoxId(Helper.Incoming);
-                Database.GetInstance().AddLetter(letterId, selectedInboxId, message.Subject,
-                    message.From.Mailboxes.FirstOrDefault().Address, boxId, messagePath);
+                var boxId = Database.GetInstance().GetBoxId(Helper.Incoming, transaction);
+                Database.GetInstance().AddLetter(letterId, selectedInboxId,
+                    message.Subject, 
+                    message.From.Mailboxes.FirstOrDefault().Address,
+                    boxId, messagePath, transaction);
+                Database.GetInstance().ChangeLastUID(selectedInboxId, lastUID, transaction);
             }
         }
 

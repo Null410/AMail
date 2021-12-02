@@ -37,26 +37,15 @@ namespace AMail
             }
             return instance;
         }
-        public List<MimeMessage> LoginFirst()
+        public List<MimeMessage> LoginFirst(out int lastUID)
         {
             var messages = new List<MimeMessage>();
             using (var client = new ImapClient())
             {
-                using (var clientPOP = new Pop3Client())
-                {
-                    clientPOP.Connect(inbox.ServerPOP3, inbox.PortPOP3,
+                client.Connect(inbox.ServerIMAP, inbox.PortIMAP,
                         SecureSocketOptions.SslOnConnect);
-                    client.Connect(inbox.ServerIMAP, inbox.PortIMAP,
-                        SecureSocketOptions.SslOnConnect);
-                    var password = Encoding.Default.GetString(inbox.Password);
-                    clientPOP.Authenticate(inbox.Login, password);
-                    client.Authenticate(inbox.Login, password);
-                    for (int i = 0; i < clientPOP.Count; i++)
-                    {
-                        clientPOP.DeleteMessage(i);
-                    }
-                    clientPOP.Disconnect(true);
-                }
+                var password = Encoding.Default.GetString(inbox.Password);
+                client.Authenticate(inbox.Login, password);
                 client.Inbox.Open(FolderAccess.ReadOnly);
                 Helper.CreateDirs(inbox.Login);
                 var uids = new List<UniqueId>(client.Inbox.Search(SearchQuery.All));
@@ -69,6 +58,7 @@ namespace AMail
                 {
                     messages.Add(client.Inbox.GetMessage(uid));
                 }
+                lastUID = (int)uids[uids.Count - 1].Id;
                 client.Disconnect(true);
             }
             return messages;
@@ -84,27 +74,37 @@ namespace AMail
                 client.Disconnect(true);
             }
         }
-        public List<MimeMessage> GetNewMessages()
+        public List<MimeMessage> GetNewMessages(ref int lastUID)
         {
             var messages = new List<MimeMessage>();
-            using (var client = new Pop3Client())
+            using (var client = new ImapClient())
             {
-                client.Connect(inbox.ServerPOP3, inbox.PortPOP3,
+                client.Connect(inbox.ServerIMAP, inbox.PortIMAP,
                         SecureSocketOptions.SslOnConnect);
                 var password = Encoding.Default.GetString(inbox.Password);
                 client.Authenticate(inbox.Login, password);
-                for (int i = 0; i < client.Count; i++)
+                client.Inbox.Open(FolderAccess.ReadOnly);
+                var uids = new List<UniqueId>(client.Inbox.Search(SearchQuery.All));
+                int i = 0;
+                foreach (var uid in uids)
                 {
-                    messages.Add(client.GetMessage(i));
-                    client.DeleteMessage(i);
+                    if (uid.Id > lastUID)
+                    {
+                        lastUID = (int) uid.Id;
+                        break;
+                    }
+                    ++i;
+                }
+                int lettersCount = uids.Count - i;
+                lastUID = (int)uids[uids.Count - 1].Id;
+                uids = uids.GetRange(uids.Count - lettersCount, lettersCount);
+                foreach (var uid in uids)
+                {
+                    messages.Add(client.Inbox.GetMessage(uid));
                 }
                 client.Disconnect(true);
-                return messages;
             }
-        }
-        public Inbox GetInbox(int id)
-        {
-            return null;
-        }        
+            return messages;
+        }       
     }
 }

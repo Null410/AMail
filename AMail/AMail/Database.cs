@@ -100,7 +100,7 @@ namespace AMail
             cmd.Parameters.AddWithValue("@login", login);
             return (int)cmd.ExecuteScalar() != 0;
         }
-        public int AddInbox(Inbox inbox, SqlTransaction transaction)
+        public int AddInbox(Inbox inbox, int lastUID, SqlTransaction transaction)
         {
             var sql = "SELECT NEXT VALUE FOR seq_inbox";
             var cmd = new SqlCommand(sql, connection);
@@ -108,10 +108,10 @@ namespace AMail
             var id = Int32.Parse(cmd.ExecuteScalar().ToString());
             sql = "INSERT INTO inboxes (id, login, password, " +
                 " imap_server, smtp_server, pop3_server," +
-                " imap_port, smtp_port, pop3_port)" +
+                " imap_port, smtp_port, pop3_port, last_uid)" +
                 " VALUES (@id, @login, @password," +
                 " @imap_server, @smtp_server, @pop3_server," +
-                " @imap, @smtp, @pop3)";
+                " @imap, @smtp, @pop3, @lastUID)";
             cmd = new SqlCommand(sql, connection);
             cmd.Transaction = transaction;
             cmd.Parameters.AddWithValue("@id", id);
@@ -123,6 +123,7 @@ namespace AMail
             cmd.Parameters.AddWithValue("@imap", inbox.PortIMAP);
             cmd.Parameters.AddWithValue("@smtp", inbox.PortSMTP);
             cmd.Parameters.AddWithValue("@pop3", inbox.PortPOP3);
+            cmd.Parameters.AddWithValue("@lastUID", lastUID);
             cmd.ExecuteNonQuery();
             return id;
         }
@@ -146,6 +147,28 @@ namespace AMail
             cmd.Parameters.AddWithValue("@imap", inbox.PortIMAP);
             cmd.Parameters.AddWithValue("@smtp", inbox.PortSMTP);
             cmd.Parameters.AddWithValue("@pop3", inbox.PortPOP3);
+            cmd.ExecuteNonQuery();
+        }
+        public int GetLastUID(int inboxId, SqlTransaction transaction)
+        {
+            var sql = "SELECT last_uid FROM inboxes WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Transaction = transaction;
+            cmd.Parameters.AddWithValue("@id", inboxId);
+            return (int) cmd.ExecuteScalar();
+        }
+        public void ChangeLastUID(int inboxId, int lastUID, SqlTransaction transaction = null)
+        {
+            var sql = "UPDATE inboxes SET" +
+                " last_uid = @lastUID" +
+                " WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            if (transaction != null)
+            {
+                cmd.Transaction = transaction;
+            }
+            cmd.Parameters.AddWithValue("@id", inboxId);
+            cmd.Parameters.AddWithValue("@lastUID", lastUID);
             cmd.ExecuteNonQuery();
         }
         public int GetNewLetterId(SqlTransaction transaction = null)

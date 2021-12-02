@@ -129,5 +129,10 @@ namespace AMail
         {
             button1.Enabled = FieldsValid();
         }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }
