@@ -193,5 +193,36 @@ namespace AMail
                 return;
             }
         }
+
+        private void attachments_b_Click(object sender, EventArgs e)
+        {
+            var folderDialog = new FolderBrowserDialog();
+            folderDialog.Description = "Выберите папку для сохранения вложений письма";
+            if (folderDialog.ShowDialog() != DialogResult.OK) return;
+            var folder = folderDialog.SelectedPath;
+            try
+            { 
+                foreach (var attachment in message.Attachments)
+                {
+                    var mimePart = (MimePart)attachment;
+                    using(var stream = System.IO.File.Create($@"{folder}\{mimePart.FileName}"))
+                    {
+                        mimePart.Content.DecodeTo(stream);
+                    }
+                }
+                MessageBox.Show($"Вложения загружены:\n \"{folder}\"",
+                    "Успешно",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message,
+                "Ошибка",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+                return;
+            }
+        }
     }
 }

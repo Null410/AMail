@@ -188,6 +188,7 @@
             this.attachments_b.TabIndex = 5;
             this.attachments_b.Text = "Загрузить вложения";
             this.attachments_b.UseVisualStyleBackColor = true;
+            this.attachments_b.Click += new System.EventHandler(this.attachments_b_Click);
             // 
             // tableLayoutPanel1
             // 

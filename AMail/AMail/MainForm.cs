@@ -210,6 +210,7 @@ namespace AMail
 
         private void dirs_dgv_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
+            if (selectedInboxId == 0) return;
             selectedBoxId = (int)dirs_dgv.Rows[e.RowIndex].Cells[0].Value;
             string boxName = dirs_dgv.Rows[e.RowIndex].Cells[1].Value.ToString();
             button3.Visible = String.Equals(boxName, Helper.Incoming);
