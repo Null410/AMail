@@ -12,6 +12,9 @@ namespace AMail
         public const string IndoxesDir = "Inboxes";
         public const string ECPKeys = "ECPKeys";
         public const string SystemFile = "SystemData.dat";
+        public const string HeaderEncrypt = "X-Encrypted";
+        public const string HeaderECP = "X-ECP";
+        public const string HeaderKeyRequest = "X-KeyRequest";
         public static string GetInboxDir(string login)
         {
             return $@"{IndoxesDir}\{login}";
@@ -44,6 +47,13 @@ namespace AMail
             if (Directory.Exists(inboxDir))
             {
                 Directory.Delete(inboxDir, true);
+            }
+        }
+        public static void DeleteLetter(string path)
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
             }
         }
         public static List<string> GetBoxes()

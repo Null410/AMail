@@ -97,7 +97,18 @@ namespace AMail
         private async void OpenMainForm()
         {
             FormEnabled(false);
-            await Task.Run(() => Database.GetInstance());
+            try
+            {
+                await Task.Run(() => Database.GetInstance());
+            }
+            catch(Exception ex) 
+            {
+                MessageBox.Show(ex.Message,
+               "Ошибка",
+               MessageBoxButtons.OK,
+               MessageBoxIcon.Error);
+               return;
+            }
             textBox1.Clear();
             Hide();
             _ = new MainForm(systemData).ShowDialog();

@@ -105,6 +105,6 @@ namespace AMail
                 client.Disconnect(true);
             }
             return messages;
-        }       
+        }
     }
 }

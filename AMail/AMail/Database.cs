@@ -191,6 +191,28 @@ namespace AMail
             }
             return (int)cmd.ExecuteScalar();
         }
+        public string GetBoxName(int boxId)
+        {
+            var sql = $"SELECT name FROM boxes WHERE id = {boxId}";
+            var cmd = new SqlCommand(sql, connection);
+            return Convert.ToString(cmd.ExecuteScalar());
+        }
+        public void DeleteLetter(int letterId)
+        {
+            var sql = $"DELETE FROM letters WHERE id = {letterId}";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.ExecuteNonQuery();
+        }
+        public void ChangeLetterBox(int letterId, int boxId)
+        {
+            var sql = "UPDATE letters SET" +
+                " box_id = @boxId" +
+                " WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@id", letterId);
+            cmd.Parameters.AddWithValue("@boxId", boxId);
+            cmd.ExecuteNonQuery();
+        }
         public Inbox GetInbox(int id)
         {
             var inbox = new Inbox();
@@ -221,7 +243,7 @@ namespace AMail
             var sql = "INSERT INTO letters (id, inbox_id, subject, address," +
                 " box_id, message_path)" +
                 " VALUES (@id, @inbox_id, @subject, @address, @box_id, @messagePath)";
-            var cmd = new SqlCommand(sql, Database.GetInstance().connection);
+            var cmd = new SqlCommand(sql, connection);
             if (transaction != null)
                 cmd.Transaction = transaction;
             cmd.Parameters.AddWithValue("@id", letterId);
@@ -231,6 +253,22 @@ namespace AMail
             cmd.Parameters.AddWithValue("@box_id", boxId);
             cmd.Parameters.AddWithValue("@messagePath", messagePath);
             cmd.ExecuteNonQuery();
+        }
+        public string GetLetterPath(int letterId)
+        {
+            var sql = "SELECT message_path FROM letters WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@id", letterId);
+            var path = cmd.ExecuteScalar();
+            return Convert.ToString(path); 
+        }
+        public bool IsSentLetter(int letterId)
+        {
+            var sql = "SELECT is_sent FROM letters WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@id", letterId);
+            var isSent = cmd.ExecuteScalar();
+            return Convert.ToBoolean(isSent);
         }
     }
 }

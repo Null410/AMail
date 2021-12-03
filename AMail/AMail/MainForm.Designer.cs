@@ -40,7 +40,7 @@
             this.cngInbox_btn = new System.Windows.Forms.Button();
             this.dltInbox_btn = new System.Windows.Forms.Button();
             this.addInbox_btn = new System.Windows.Forms.Button();
-            this.label1 = new System.Windows.Forms.Label();
+            this.box_l = new System.Windows.Forms.Label();
             this.mails_lv = new System.Windows.Forms.ListView();
             this.columnHeader1 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader2 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
@@ -108,7 +108,7 @@
             // 
             // form_sc.Panel2
             // 
-            this.form_sc.Panel2.Controls.Add(this.label1);
+            this.form_sc.Panel2.Controls.Add(this.box_l);
             this.form_sc.Panel2.Controls.Add(this.mails_lv);
             this.form_sc.Panel2.Controls.Add(this.button3);
             this.form_sc.Size = new System.Drawing.Size(660, 404);
@@ -216,14 +216,14 @@
             this.addInbox_btn.UseVisualStyleBackColor = true;
             this.addInbox_btn.Click += new System.EventHandler(this.addInbox_btn_Click);
             // 
-            // label1
+            // box_l
             // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(3, 9);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(50, 13);
-            this.label1.TabIndex = 2;
-            this.label1.Text = "Письма:";
+            this.box_l.AutoSize = true;
+            this.box_l.Location = new System.Drawing.Point(3, 9);
+            this.box_l.Name = "box_l";
+            this.box_l.Size = new System.Drawing.Size(50, 13);
+            this.box_l.TabIndex = 2;
+            this.box_l.Text = "Письма:";
             // 
             // mails_lv
             // 
@@ -237,11 +237,13 @@
             this.columnHeader3});
             this.mails_lv.HideSelection = false;
             this.mails_lv.Location = new System.Drawing.Point(6, 33);
+            this.mails_lv.MultiSelect = false;
             this.mails_lv.Name = "mails_lv";
             this.mails_lv.Size = new System.Drawing.Size(421, 368);
             this.mails_lv.TabIndex = 1;
             this.mails_lv.UseCompatibleStateImageBehavior = false;
             this.mails_lv.View = System.Windows.Forms.View.Details;
+            this.mails_lv.DoubleClick += new System.EventHandler(this.mails_lv_DoubleClick);
             // 
             // columnHeader1
             // 
@@ -316,7 +318,7 @@
         private System.Windows.Forms.ColumnHeader columnHeader2;
         private System.Windows.Forms.ColumnHeader columnHeader3;
         private System.Windows.Forms.Button cngInbox_btn;
-        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Label box_l;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Button dltInbox_btn;

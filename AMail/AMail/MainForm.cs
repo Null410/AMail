@@ -213,8 +213,8 @@ namespace AMail
             selectedBoxId = (int)dirs_dgv.Rows[e.RowIndex].Cells[0].Value;
             string boxName = dirs_dgv.Rows[e.RowIndex].Cells[1].Value.ToString();
             button3.Visible = String.Equals(boxName, Helper.Incoming);
-            LoadBoxMessages(selectedBoxId, selectedInboxId);
-            label1.Text = $"{boxName}:";
+            LoadBoxMessages(selectedBoxId, selectedInboxId, GetColumnName(boxName));
+            box_l.Text = $"{boxName}:";
         }
         private void LoadBoxMessages(int boxId, int inboxId, string addressesName = "Отправитель")
         {
@@ -259,7 +259,7 @@ namespace AMail
             try
             {
                 selectedBoxId = Database.GetInstance().GetBoxId(Helper.Incoming);
-                label1.Text = "Входящие:";
+                box_l.Text = "Входящие:";
                 button3.Visible = true;
                 selectedInbox = Database.GetInstance().GetInbox(selectedInboxId);
                 selectedInbox.Password = systemData.DecryptInboxPassword(selectedInbox.Password);
@@ -363,7 +363,7 @@ namespace AMail
             if (inboxId == selectedInboxId)
             {
                 mails_lv.Items.Clear();
-                label1.Text = "Письма:";
+                box_l.Text = "Письма:";
                 button3.Visible = false;
                 selectedBoxId = selectedBoxId = 0;
                 selectedInbox = null;
@@ -427,6 +427,36 @@ namespace AMail
                 return false;
             }
             return true;
+        }
+
+        private async void mails_lv_DoubleClick(object sender, EventArgs e)
+        {
+            if (mails_lv.SelectedItems.Count == 0) return;
+            int letterId = Int32.Parse(mails_lv.SelectedItems[0].SubItems[2].Text);
+            using (var openMessage = new OpenMessage(box_l.Text.Trim(':'), letterId))
+            {
+                var result = openMessage.ShowDialog();
+                if (result != DialogResult.Yes) return;
+                LoadBoxMessages(selectedBoxId, selectedInboxId,
+                   mails_lv.Columns[1].Text);
+            }
+
+        }
+        private string GetColumnName(string boxName)
+        {
+            switch (boxName)
+            {
+                case Helper.Incoming:
+                    return "Отправитель";
+                case Helper.Outbox:
+                    return "Получатель";
+                case Helper.Drafts:
+                    return "Получатель";
+                case Helper.Trash:
+                    return "Отправитель/Получатель";
+                default:
+                    throw new Exception("");
+            }
         }
     }
 }
