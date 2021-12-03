@@ -459,6 +459,12 @@ namespace AMail
                     throw new Exception("");
             }
         }
+
+        private void новоеПисьмоToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (selectedInboxId == 0) return;
+            _ = new CreateLetter().ShowDialog();
+        }
     }
 }
     

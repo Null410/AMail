@@ -87,6 +87,12 @@
     <Compile Include="ClientEnter.Designer.cs">
       <DependentUpon>ClientEnter.cs</DependentUpon>
     </Compile>
+    <Compile Include="CreateLetter.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CreateLetter.Designer.cs">
+      <DependentUpon>CreateLetter.cs</DependentUpon>
+    </Compile>
     <Compile Include="Database.cs" />
     <Compile Include="Feistel.cs" />
     <Compile Include="Helper.cs" />
@@ -111,6 +117,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="ClientEnter.resx">
       <DependentUpon>ClientEnter.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CreateLetter.resx">
+      <DependentUpon>CreateLetter.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="MainForm.resx">
       <DependentUpon>MainForm.cs</DependentUpon>
