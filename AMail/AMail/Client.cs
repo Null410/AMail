@@ -7,6 +7,7 @@ using MimeKit;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MailKit.Net.Smtp;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -105,6 +106,17 @@ namespace AMail
                 client.Disconnect(true);
             }
             return messages;
+        }
+        public void SendMessage(MimeMessage message)
+        {
+            using (var client = new SmtpClient())
+            {
+                client.Connect(inbox.ServerSMTP, inbox.PortSMTP, 
+                    SecureSocketOptions.SslOnConnect);
+                client.Authenticate(inbox.Login, Encoding.Default.GetString(inbox.Password));
+                client.Send(message);
+                client.Disconnect(true);
+            }
         }
     }
 }

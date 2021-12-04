@@ -270,6 +270,7 @@
             this.sent_b.TabIndex = 11;
             this.sent_b.Text = "Отправить";
             this.sent_b.UseVisualStyleBackColor = true;
+            this.sent_b.Click += new System.EventHandler(this.sent_b_Click);
             // 
             // button6
             // 

@@ -118,21 +118,18 @@ namespace AMail
             }
             Clipboard.Clear();
         }
-
-        private void button6_Click(object sender, EventArgs e)
+        private  MimeMessage BuildMessage(string from, string to)
         {
             var message = new MimeMessage();
-            string messagePath;
             message.Subject = sbj_tb.Text.Trim();
-            var login = Database.GetInstance().GetInboxLogin(inboxId);
-            message.From.Add(new MailboxAddress("", login));
-            string to = to_tb.Text.Trim();
+            message.From.Add(new MailboxAddress("", from));
             if (to.Length != 0)
                 message.To.Add(new MailboxAddress("", to));
             var builder = new BodyBuilder();
             builder.TextBody = "-";
             builder.HtmlBody = message_rtb.Text;
             //br?
+            //если новый черновик или отправляемое письмо
             if (letterId == 0)
             {
                 foreach (var fileName in attachments)
@@ -151,31 +148,9 @@ namespace AMail
                     }
                 }
                 message.Body = builder.ToMessageBody();
-                //добавить новый черновик
-                try
-                {
-                    int letterId = Database.GetInstance().GetNewLetterId();
-                    messagePath = $@"{Helper.GetInboxDir(login)}\{letterId}.eml";
-                    message.WriteTo(messagePath);
-                    int boxId = Database.GetInstance().GetBoxId(Helper.Drafts);
-                    Database.GetInstance().AddLetter(letterId, inboxId,
-                        message.Subject, to, boxId, messagePath);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(ex.Message,
-                        "Ошибка",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Error);
-                    return;
-                }
-                MessageBox.Show("Черновик добавлен!",
-                        "Успешно",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
-                DialogResult = DialogResult.Yes;
-                return;
+                return message;
             }
+            //изменяем черновик или отправляемое письмо (если выбрано из черновика)
             if (attachments.Count != 0)
             {
                 //записать старые вложения которые есть в новом списке
@@ -205,6 +180,42 @@ namespace AMail
                 }
             }
             message.Body = builder.ToMessageBody();
+            return message;
+        }
+        private void button6_Click(object sender, EventArgs e)
+        {
+            string messagePath;
+            var login = Database.GetInstance().GetInboxLogin(inboxId);
+            var to = to_tb.Text.Trim();
+            var message = BuildMessage(login, to);
+            if (letterId == 0)
+            {
+                //добавить новый черновик
+                try
+                {
+                    int letterId = Database.GetInstance().GetNewLetterId();
+                    messagePath = $@"{Helper.GetInboxDir(login)}\{letterId}.eml";
+                    message.WriteTo(messagePath);
+                    int boxId = Database.GetInstance().GetBoxId(Helper.Drafts);
+                    Database.GetInstance().AddLetter(letterId, inboxId,
+                        message.Subject, to, boxId, messagePath);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message,
+                        "Ошибка",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                    return;
+                }
+                MessageBox.Show("Черновик добавлен!",
+                        "Успешно",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                DialogResult = DialogResult.Yes;
+                return;
+            }
+            
             //перезаписать старый черновик
             try
             {
@@ -263,6 +274,11 @@ namespace AMail
             {
                 return FileName;
             } 
+        }
+
+        private void sent_b_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }
