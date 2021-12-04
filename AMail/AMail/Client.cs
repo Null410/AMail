@@ -112,11 +112,51 @@ namespace AMail
             using (var client = new SmtpClient())
             {
                 client.Connect(inbox.ServerSMTP, inbox.PortSMTP, 
-                    SecureSocketOptions.SslOnConnect);
+                    SecureSocketOptions.Auto);
                 client.Authenticate(inbox.Login, Encoding.Default.GetString(inbox.Password));
                 client.Send(message);
                 client.Disconnect(true);
             }
+            
+        }
+        public bool MessageToSent(MimeMessage message)
+        {
+            if (inbox.ServerSMTP.Equals("smtp.gmail.com")) 
+                return true;
+            var outBox = ServerOutboxName(inbox.ServerSMTP);
+            try
+            {
+                using (var client = new ImapClient())
+                {
+                    client.Connect(inbox.ServerIMAP, inbox.PortIMAP,
+                            SecureSocketOptions.SslOnConnect);
+                    var password = Encoding.Default.GetString(inbox.Password);
+                    client.Authenticate(inbox.Login, password);
+                    var folder = client.GetFolder(outBox);
+                    folder.Open(FolderAccess.ReadWrite);
+                    folder.Append(message);
+                    client.Disconnect(true);
+                }
+            }
+            catch(Exception ex)
+            {
+                return false;
+            }
+            return true;
+        }
+        private string ServerOutboxName(string ServerSMTP)
+        {
+            string outBox = null;
+            switch (ServerSMTP)
+            {
+                case "smtp.mail.ru":
+                    outBox = "Отправленные";
+                    break;
+                case "smtp.yandex.ru":
+                    outBox = "Sent";
+                    break;
+            }
+            return outBox;
         }
     }
 }

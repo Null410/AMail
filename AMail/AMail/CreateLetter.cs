@@ -127,7 +127,7 @@ namespace AMail
                 message.To.Add(new MailboxAddress("", to));
             var builder = new BodyBuilder();
             builder.TextBody = "-";
-            builder.HtmlBody = message_rtb.Text;
+            builder.HtmlBody = message_rtb.Text.Replace("\n", "<br>");
             //br?
             //если новый черновик или отправляемое письмо
             if (letterId == 0)
@@ -261,6 +261,115 @@ namespace AMail
             attachments.Remove(Convert.ToString(attachment));
             attachments_lb.Items.RemoveAt(attachments_lb.SelectedIndex);
         }
+        private string GetTo()
+        {
+            var to = to_tb.Text.Trim();
+            if (to.Length == 0)
+            {
+                MessageBox.Show("Получатель не указан!",
+                        "Ошибка",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                return null;
+            }
+            return to;
+        }
+        private void sent_b_Click(object sender, EventArgs e)
+        {
+            var to = GetTo();
+            if (String.IsNullOrEmpty(to)) return;
+            string messagePath;
+            var login = Database.GetInstance().GetInboxLogin(inboxId);
+            var message = BuildMessage(login, to);
+
+            SqlTransaction transaction = null;
+            int boxId = Database.GetInstance().GetBoxId(Helper.Outbox);
+            if (letterId == 0)
+            {
+                //отправить новое сообщение
+                Enabled = false;
+                try
+                {
+                    int letterId = Database.GetInstance().GetNewLetterId();
+                    messagePath = $@"{Helper.GetInboxDir(login)}\{letterId}.eml";
+                    transaction = Database.GetInstance().connection.BeginTransaction("SendMessage");
+                    Database.GetInstance().AddLetter(letterId, inboxId,
+                        message.Subject, to, boxId, messagePath, transaction);
+                    Client.GetInstance().SendMessage(message);
+                    bool isOutboxSent = Client.GetInstance().MessageToSent(message);
+                    message.WriteTo(messagePath);
+                    transaction.Commit();
+                    if (!isOutboxSent)
+                    {
+                        MessageBox.Show("Сообщение отправленно получателю," +
+                            " но может отсутствовать в папке на сервере!",
+                        "Внимание",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    if (transaction != null)
+                    {
+                        transaction.Rollback();
+                    }
+                    MessageBox.Show(ex.Message,
+                        "Ошибка",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                    Enabled = true;
+                    return;
+                }
+                Enabled = true;
+                MessageBox.Show("Сообщение отправлено!",
+                        "Успешно",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                DialogResult = DialogResult.Yes;
+                return;
+            }
+            Enabled = false;
+            //отправить из черновика
+            try
+            {
+                messagePath = Database.GetInstance().GetLetterPath(letterId);
+                transaction = Database.GetInstance().connection.BeginTransaction("SendDraftMessage");
+                Database.GetInstance().UpdateLetter(letterId, message.Subject, to, transaction);
+                Database.GetInstance().ChangeLetterBox(letterId, boxId, transaction);
+                Client.GetInstance().SendMessage(message);
+                bool isOutboxSent = Client.GetInstance().MessageToSent(message);
+                message.WriteTo(messagePath);
+                transaction.Commit();
+                if (!isOutboxSent)
+                {
+                    MessageBox.Show("Сообщение отправленно получателю," +
+                        " но может отсутствовать в папке на сервере!",
+                    "Внимание",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                }
+            }
+            catch (Exception ex)
+            {
+                if (transaction != null)
+                {
+                    transaction.Rollback();
+                }
+                MessageBox.Show(ex.Message,
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                Enabled = true;
+                return;
+            }
+            Enabled = true;
+            MessageBox.Show("Письмо отправлено из черновиков!",
+                        "Успешно",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+            DialogResult = DialogResult.Yes;
+        }
         struct MarkedAttachment
         {
             public string FileName;
@@ -273,12 +382,7 @@ namespace AMail
             public override string ToString()
             {
                 return FileName;
-            } 
-        }
-
-        private void sent_b_Click(object sender, EventArgs e)
-        {
-
+            }
         }
     }
 }

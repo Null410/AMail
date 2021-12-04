@@ -203,12 +203,14 @@ namespace AMail
             var cmd = new SqlCommand(sql, connection);
             cmd.ExecuteNonQuery();
         }
-        public void ChangeLetterBox(int letterId, int boxId)
+        public void ChangeLetterBox(int letterId, int boxId, SqlTransaction transaction = null)
         {
             var sql = "UPDATE letters SET" +
                 " box_id = @boxId" +
                 " WHERE id = @id";
-            var cmd = new SqlCommand(sql, connection);
+            var cmd = new SqlCommand(sql, connection); 
+            if (transaction != null)
+                cmd.Transaction = transaction;
             cmd.Parameters.AddWithValue("@id", letterId);
             cmd.Parameters.AddWithValue("@boxId", boxId);
             cmd.ExecuteNonQuery();

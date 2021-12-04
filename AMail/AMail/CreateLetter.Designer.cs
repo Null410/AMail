@@ -311,6 +311,7 @@
             this.Controls.Add(this.is_encrypt_cb);
             this.Controls.Add(this.tableLayoutPanel1);
             this.Name = "CreateLetter";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Письмо";
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();
