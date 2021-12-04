@@ -301,7 +301,7 @@ namespace AMail
                     transaction.Commit();
                     if (!isOutboxSent)
                     {
-                        MessageBox.Show("Сообщение отправленно получателю," +
+                        MessageBox.Show("Письмо отправленно получателю," +
                             " но может отсутствовать в папке на сервере!",
                         "Внимание",
                         MessageBoxButtons.OK,

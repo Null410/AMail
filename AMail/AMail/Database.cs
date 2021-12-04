@@ -302,11 +302,14 @@ namespace AMail
                 " WHERE inbox_id = @inboxId";
             var cmd = new SqlCommand(sql, connection);
             cmd.Parameters.AddWithValue("@inboxId", inboxId);
-            var reader = cmd.ExecuteReader();
-            while (reader.Read())
+            using (var reader = cmd.ExecuteReader())
             {
-                friends.Add(reader.GetString(0));
-            }
+                while (reader.Read())
+                {
+                    friends.Add(reader.GetString(0));
+                }
+                reader.Close();
+            }  
             return friends;
         }
     }
