@@ -5,16 +5,72 @@ using System.Data;
 using System.Drawing;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
+using MimeKit;
 using System.Windows.Forms;
+using System.Data.SqlClient;
 
 namespace AMail
 {
     public partial class CreateLetter : Form
     {
-        public CreateLetter()
+        int letterId;
+        MimeMessage message;
+        List<string> attachments;
+        int inboxId;
+        public CreateLetter(int inboxId, int letterId = 0)
         {
             InitializeComponent();
+            attachments = new List<string>();
+            this.letterId = letterId;
+            this.inboxId = inboxId;
+            if (letterId == 0) return;
+            LoadMessage();
+            SetMessage();
+        }
+        void LoadMessage()
+        {
+            try
+            {
+                var messagePath = Database.GetInstance().GetLetterPath(letterId);
+                this.message = MimeMessage.Load(messagePath);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message,
+                "Ошибка",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+                Close();
+            }
+        }
+        void SetMessage()
+        {
+            sbj_tb.Text = message.Subject;
+            is_encrypt_cb.Checked = message.Headers.IndexOf(Helper.HeaderEncrypt) != -1;
+            is_ecp_cb.Checked = message.Headers.IndexOf(Helper.HeaderECP) != -1;
+            SetTo(is_encrypt_cb.Checked);
+            message_rtb.Text = message.HtmlBody != null
+                ? message.HtmlBody
+                : message.TextBody;
+            foreach (var attachment in message.Attachments)
+            {
+                var fileName = ((MimePart)attachment).FileName;
+                if (string.IsNullOrEmpty(fileName)) continue;
+                attachments.Add(fileName);
+                attachments_lb.Items.Add(new MarkedAttachment(fileName));
+            }
+            attachments_lb.ClearSelected();
+        }
+        void SetTo(bool isEncrypt = false)
+        {
+            if (!isEncrypt)
+            {
+                var mailBox = message.To.Mailboxes.FirstOrDefault();
+                if (mailBox == null)
+                    return;
+                to_tb.Text = mailBox.Address;
+                return;
+            }
         }
 
         private void is_encrypt_cb_CheckedChanged(object sender, EventArgs e)
@@ -61,6 +117,152 @@ namespace AMail
                 message_rtb.Paste();
             }
             Clipboard.Clear();
+        }
+
+        private void button6_Click(object sender, EventArgs e)
+        {
+            var message = new MimeMessage();
+            string messagePath;
+            message.Subject = sbj_tb.Text.Trim();
+            var login = Database.GetInstance().GetInboxLogin(inboxId);
+            message.From.Add(new MailboxAddress("", login));
+            string to = to_tb.Text.Trim();
+            if (to.Length != 0)
+                message.To.Add(new MailboxAddress("", to));
+            var builder = new BodyBuilder();
+            builder.TextBody = "-";
+            builder.HtmlBody = message_rtb.Text;
+            //br?
+            if (letterId == 0)
+            {
+                foreach (var fileName in attachments)
+                {
+                    try
+                    {
+                        builder.Attachments.Add(fileName);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(ex.Message,
+                            "Ошибка",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        continue;
+                    }
+                }
+                message.Body = builder.ToMessageBody();
+                //добавить новый черновик
+                try
+                {
+                    int letterId = Database.GetInstance().GetNewLetterId();
+                    messagePath = $@"{Helper.GetInboxDir(login)}\{letterId}.eml";
+                    message.WriteTo(messagePath);
+                    int boxId = Database.GetInstance().GetBoxId(Helper.Drafts);
+                    Database.GetInstance().AddLetter(letterId, inboxId,
+                        message.Subject, to, boxId, messagePath);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message,
+                        "Ошибка",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                    return;
+                }
+                MessageBox.Show("Черновик добавлен!",
+                        "Успешно",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                DialogResult = DialogResult.Yes;
+                return;
+            }
+            if (attachments.Count != 0)
+            {
+                //записать старые вложения которые есть в новом списке
+                foreach (var attachment in this.message.Attachments)
+                {
+                    var mimePart = (MimePart)attachment;
+                    var fileName = mimePart.FileName;
+                    if (string.IsNullOrEmpty(fileName)
+                        || !attachments.Contains(fileName)) continue;
+                    builder.Attachments.Add(mimePart);
+                }
+                foreach (MarkedAttachment attachment in attachments_lb.Items)
+                {
+                    if (attachment.IsOld) continue;
+                    try
+                    {
+                        builder.Attachments.Add(attachment.FileName);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(ex.Message,
+                            "Ошибка",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        continue;
+                    }
+                }
+            }
+            message.Body = builder.ToMessageBody();
+            //перезаписать старый черновик
+            try
+            {
+                messagePath = Database.GetInstance().GetLetterPath(letterId); 
+                message.WriteTo(messagePath);
+                Database.GetInstance().UpdateLetter(letterId, message.Subject, to);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message,
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
+            MessageBox.Show("Черновик изменён!",
+                        "Успешно",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+            DialogResult = DialogResult.Yes;
+        }
+
+        private void attachments_b_Click(object sender, EventArgs e)
+        {
+            var openFileDialog = new OpenFileDialog();
+            openFileDialog.Multiselect = true;
+            if (openFileDialog.ShowDialog() != DialogResult.OK) return;
+            foreach(var file in openFileDialog.FileNames)
+            {
+                if (attachments.Contains(file)
+                    || attachments.Contains(System.IO.Path.GetFileName(file))) 
+                    continue;
+                attachments.Add(file);
+                attachments_lb.Items.Add(new MarkedAttachment(file, false));
+            }
+        }
+
+        private void delete_attachment_b_Click(object sender, EventArgs e)
+        {
+            if (attachments_lb.SelectedItems.Count == 0)
+                return;
+            var attachment = attachments_lb.SelectedItem;
+            attachments.Remove(Convert.ToString(attachment));
+            attachments_lb.Items.RemoveAt(attachments_lb.SelectedIndex);
+        }
+        struct MarkedAttachment
+        {
+            public string FileName;
+            public bool IsOld;
+            public MarkedAttachment(string fileName, bool isOld = true)
+            {
+                FileName = fileName;
+                IsOld = isOld;
+            }
+            public override string ToString()
+            {
+                return FileName;
+            } 
         }
     }
 }

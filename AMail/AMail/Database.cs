@@ -237,6 +237,13 @@ namespace AMail
             }
             return inbox;
         }
+        public string GetInboxLogin (int inboxId)
+        {
+            var sql = "SELECT login FROM inboxes WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@id", inboxId);
+            return Convert.ToString(cmd.ExecuteScalar());
+        }
         public void AddLetter(int letterId, int inboxId, string subject,
             string address, int boxId, string messagePath, SqlTransaction transaction = null)
         {
@@ -252,6 +259,21 @@ namespace AMail
             cmd.Parameters.AddWithValue("@address", address);
             cmd.Parameters.AddWithValue("@box_id", boxId);
             cmd.Parameters.AddWithValue("@messagePath", messagePath);
+            cmd.ExecuteNonQuery();
+        }
+        public void UpdateLetter(int letterId, string subject, string address,
+            SqlTransaction transaction = null)
+        {
+            var sql = "UPDATE letters SET" +
+                " subject = @subject," +
+                " address = @address" +
+                " WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            if (transaction != null)
+                cmd.Transaction = transaction;
+            cmd.Parameters.AddWithValue("@id", letterId);
+            cmd.Parameters.AddWithValue("@subject", subject);
+            cmd.Parameters.AddWithValue("@address", address);
             cmd.ExecuteNonQuery();
         }
         public string GetLetterPath(int letterId)

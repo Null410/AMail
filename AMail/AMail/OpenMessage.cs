@@ -14,7 +14,6 @@ namespace AMail
     public partial class OpenMessage : Form
     {
         int letterId;
-        //int boxId;
         bool isEncrypted;
         bool isECP;
         MimeMessage message;

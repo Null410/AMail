@@ -45,9 +45,10 @@
             this.message_rtb = new System.Windows.Forms.RichTextBox();
             this.label4 = new System.Windows.Forms.Label();
             this.attachments_lb = new System.Windows.Forms.ListBox();
-            this.attachments_b = new System.Windows.Forms.Button();
-            this.button5 = new System.Windows.Forms.Button();
+            this.add_attachments_b = new System.Windows.Forms.Button();
+            this.sent_b = new System.Windows.Forms.Button();
             this.button6 = new System.Windows.Forms.Button();
+            this.delete_attachment_b = new System.Windows.Forms.Button();
             this.panel1.SuspendLayout();
             this.tableLayoutPanel1.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
@@ -249,25 +250,26 @@
             this.attachments_lb.Size = new System.Drawing.Size(617, 69);
             this.attachments_lb.TabIndex = 9;
             // 
-            // attachments_b
+            // add_attachments_b
             // 
-            this.attachments_b.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.attachments_b.Location = new System.Drawing.Point(499, 367);
-            this.attachments_b.Name = "attachments_b";
-            this.attachments_b.Size = new System.Drawing.Size(131, 21);
-            this.attachments_b.TabIndex = 11;
-            this.attachments_b.Text = "Добавить вложения";
-            this.attachments_b.UseVisualStyleBackColor = true;
+            this.add_attachments_b.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.add_attachments_b.Location = new System.Drawing.Point(499, 367);
+            this.add_attachments_b.Name = "add_attachments_b";
+            this.add_attachments_b.Size = new System.Drawing.Size(131, 21);
+            this.add_attachments_b.TabIndex = 11;
+            this.add_attachments_b.Text = "Добавить вложения";
+            this.add_attachments_b.UseVisualStyleBackColor = true;
+            this.add_attachments_b.Click += new System.EventHandler(this.attachments_b_Click);
             // 
-            // button5
+            // sent_b
             // 
-            this.button5.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.button5.Location = new System.Drawing.Point(500, 477);
-            this.button5.Name = "button5";
-            this.button5.Size = new System.Drawing.Size(131, 21);
-            this.button5.TabIndex = 11;
-            this.button5.Text = "Отправить";
-            this.button5.UseVisualStyleBackColor = true;
+            this.sent_b.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.sent_b.Location = new System.Drawing.Point(500, 477);
+            this.sent_b.Name = "sent_b";
+            this.sent_b.Size = new System.Drawing.Size(131, 21);
+            this.sent_b.TabIndex = 11;
+            this.sent_b.Text = "Отправить";
+            this.sent_b.UseVisualStyleBackColor = true;
             // 
             // button6
             // 
@@ -278,6 +280,18 @@
             this.button6.TabIndex = 11;
             this.button6.Text = "Сохранить черновик";
             this.button6.UseVisualStyleBackColor = true;
+            this.button6.Click += new System.EventHandler(this.button6_Click);
+            // 
+            // delete_attachment_b
+            // 
+            this.delete_attachment_b.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.delete_attachment_b.Location = new System.Drawing.Point(362, 367);
+            this.delete_attachment_b.Name = "delete_attachment_b";
+            this.delete_attachment_b.Size = new System.Drawing.Size(131, 21);
+            this.delete_attachment_b.TabIndex = 11;
+            this.delete_attachment_b.Text = "Удалить вложение";
+            this.delete_attachment_b.UseVisualStyleBackColor = true;
+            this.delete_attachment_b.Click += new System.EventHandler(this.delete_attachment_b_Click);
             // 
             // CreateLetter
             // 
@@ -287,8 +301,9 @@
             this.Controls.Add(this.label4);
             this.Controls.Add(this.attachments_lb);
             this.Controls.Add(this.button6);
-            this.Controls.Add(this.button5);
-            this.Controls.Add(this.attachments_b);
+            this.Controls.Add(this.delete_attachment_b);
+            this.Controls.Add(this.sent_b);
+            this.Controls.Add(this.add_attachments_b);
             this.Controls.Add(this.message_rtb);
             this.Controls.Add(this.tableLayoutPanel2);
             this.Controls.Add(this.is_ecp_cb);
@@ -325,8 +340,9 @@
         private System.Windows.Forms.RichTextBox message_rtb;
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.ListBox attachments_lb;
-        private System.Windows.Forms.Button attachments_b;
-        private System.Windows.Forms.Button button5;
+        private System.Windows.Forms.Button add_attachments_b;
+        private System.Windows.Forms.Button sent_b;
         private System.Windows.Forms.Button button6;
+        private System.Windows.Forms.Button delete_attachment_b;
     }
 }

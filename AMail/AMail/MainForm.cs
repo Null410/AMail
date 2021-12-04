@@ -16,6 +16,7 @@ namespace AMail
         private SystemData systemData;
         private int selectedInboxId;
         private int selectedBoxId;
+        private string selectedBoxName;
         private Inbox selectedInbox;
         public MainForm(SystemData systemData)
         {
@@ -23,6 +24,7 @@ namespace AMail
             InitializeDirs();
             InitializeInboxes();
             selectedInbox = null;
+            selectedBoxName = null;
             selectedInboxId = selectedBoxId = 0;
             toolStripProgressBar1.Style = ProgressBarStyle.Marquee;
             toolStripProgressBar1.Visible = false;
@@ -58,10 +60,7 @@ namespace AMail
                 var adapter = new SqlDataAdapter(sql, Database.GetInstance().connection);
                 var dt = new DataTable();
                 adapter.Fill(dt);
-                //inboxes_dgv.DataSource = null;
                 inboxes_dgv.DataSource = dt;
-                //inboxes_dgv.Update();
-                //inboxes_dgv.Refresh();
                 inboxes_dgv.Columns[0].Visible = false;
                 inboxes_dgv.Columns[1].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                 inboxes_dgv.ClearSelection();
@@ -212,10 +211,10 @@ namespace AMail
         {
             if (selectedInboxId == 0) return;
             selectedBoxId = (int)dirs_dgv.Rows[e.RowIndex].Cells[0].Value;
-            string boxName = dirs_dgv.Rows[e.RowIndex].Cells[1].Value.ToString();
-            button3.Visible = String.Equals(boxName, Helper.Incoming);
-            LoadBoxMessages(selectedBoxId, selectedInboxId, GetColumnName(boxName));
-            box_l.Text = $"{boxName}:";
+            selectedBoxName = dirs_dgv.Rows[e.RowIndex].Cells[1].Value.ToString();
+            button3.Visible = String.Equals(selectedBoxName, Helper.Incoming);
+            LoadBoxMessages(selectedBoxId, selectedInboxId, GetColumnName(selectedBoxName));
+            box_l.Text = $"{selectedBoxName}:";
         }
         private void LoadBoxMessages(int boxId, int inboxId, string addressesName = "Отправитель")
         {
@@ -238,7 +237,10 @@ namespace AMail
                         if (subject.Trim().Length == 0)
                             subject = "(без темы)";
                         var lvi = new ListViewItem(subject);
-                        lvi.SubItems.Add(reader.GetString(2));
+                        var address = reader.GetString(2);
+                        if (address.Trim().Length == 0)
+                            address = "(не указан)";
+                        lvi.SubItems.Add(address);
                         lvi.SubItems.Add(reader.GetInt32(0).ToString());
                         mails_lv.Items.Add(lvi);
                     }
@@ -259,8 +261,9 @@ namespace AMail
             SetText(inboxes_dgv.Rows[e.RowIndex].Cells[1].Value.ToString());
             try
             {
-                selectedBoxId = Database.GetInstance().GetBoxId(Helper.Incoming);
-                box_l.Text = "Входящие:";
+                selectedBoxName = Helper.Incoming;
+                selectedBoxId = Database.GetInstance().GetBoxId(selectedBoxName);
+                box_l.Text = $"{selectedBoxName}:";
                 button3.Visible = true;
                 selectedInbox = Database.GetInstance().GetInbox(selectedInboxId);
                 selectedInbox.Password = systemData.DecryptInboxPassword(selectedInbox.Password);
@@ -368,6 +371,7 @@ namespace AMail
                 button3.Visible = false;
                 selectedBoxId = selectedBoxId = 0;
                 selectedInbox = null;
+                selectedBoxName = null;
             }
             InitializeInboxes();
             MessageBox.Show("Аккаунт удален!",
@@ -434,14 +438,21 @@ namespace AMail
         {
             if (mails_lv.SelectedItems.Count == 0) return;
             int letterId = Int32.Parse(mails_lv.SelectedItems[0].SubItems[2].Text);
-            using (var openMessage = new OpenMessage(box_l.Text.Trim(':'), letterId))
+            if (!String.Equals(selectedBoxName, Helper.Drafts))
             {
-                var result = openMessage.ShowDialog();
-                if (result != DialogResult.Yes) return;
-                LoadBoxMessages(selectedBoxId, selectedInboxId,
-                   mails_lv.Columns[1].Text);
+                using (var openMessage = new OpenMessage(selectedBoxName, letterId))
+                {
+                    var result = openMessage.ShowDialog();
+                    if (result != DialogResult.Yes) return;
+                    LoadBoxMessages(selectedBoxId, selectedInboxId,
+                       mails_lv.Columns[1].Text);
+                }
+                return;
             }
-
+            //если черновики
+            var resultCreate = new CreateLetter(selectedInboxId, letterId).ShowDialog();
+            if (resultCreate == DialogResult.Cancel) return;
+            LoadBoxMessages(selectedBoxId, selectedInboxId, GetColumnName(selectedBoxName));
         }
         private string GetColumnName(string boxName)
         {
@@ -456,14 +467,15 @@ namespace AMail
                 case Helper.Trash:
                     return "Отправитель/Получатель";
                 default:
-                    throw new Exception("");
+                    throw new Exception("Unknown box!");
             }
         }
-
         private void новоеПисьмоToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (selectedInboxId == 0) return;
-            _ = new CreateLetter().ShowDialog();
+            var result = new CreateLetter(selectedInboxId).ShowDialog();
+            if (result == DialogResult.Cancel) return;
+            LoadBoxMessages(selectedBoxId, selectedInboxId, GetColumnName(selectedBoxName));
         }
     }
 }
