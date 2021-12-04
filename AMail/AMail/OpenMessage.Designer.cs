@@ -47,7 +47,7 @@
             this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
             this.from_l = new System.Windows.Forms.Label();
             this.to_l = new System.Windows.Forms.Label();
-            this.sent_key_b = new System.Windows.Forms.Button();
+            this.sent_receive_key_b = new System.Windows.Forms.Button();
             this.date_l = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
@@ -296,16 +296,16 @@
             this.to_l.Text = "to";
             this.to_l.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // sent_key_b
+            // sent_receive_key_b
             // 
-            this.sent_key_b.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.sent_key_b.Location = new System.Drawing.Point(352, 477);
-            this.sent_key_b.Name = "sent_key_b";
-            this.sent_key_b.Size = new System.Drawing.Size(131, 21);
-            this.sent_key_b.TabIndex = 9;
-            this.sent_key_b.Text = "Отправить ключ";
-            this.sent_key_b.UseVisualStyleBackColor = true;
-            this.sent_key_b.Visible = false;
+            this.sent_receive_key_b.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.sent_receive_key_b.Location = new System.Drawing.Point(352, 477);
+            this.sent_receive_key_b.Name = "sent_receive_key_b";
+            this.sent_receive_key_b.Size = new System.Drawing.Size(131, 21);
+            this.sent_receive_key_b.TabIndex = 9;
+            this.sent_receive_key_b.Text = "Отправить ключ";
+            this.sent_receive_key_b.UseVisualStyleBackColor = true;
+            this.sent_receive_key_b.Visible = false;
             // 
             // date_l
             // 
@@ -322,7 +322,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(650, 510);
             this.Controls.Add(this.date_l);
-            this.Controls.Add(this.sent_key_b);
+            this.Controls.Add(this.sent_receive_key_b);
             this.Controls.Add(this.tableLayoutPanel2);
             this.Controls.Add(this.tableLayoutPanel1);
             this.Controls.Add(this.splitContainer1);
@@ -367,7 +367,7 @@
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel2;
         private System.Windows.Forms.Label from_l;
         private System.Windows.Forms.Label to_l;
-        private System.Windows.Forms.Button sent_key_b;
+        private System.Windows.Forms.Button sent_receive_key_b;
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.Label date_l;
     }

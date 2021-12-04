@@ -30,6 +30,10 @@
         {
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.опцииToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.новоеПисьмоToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolStripMenuItem1 = new System.Windows.Forms.ToolStripSeparator();
+            this.изменитьПарольToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.выходToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.toolStripProgressBar1 = new System.Windows.Forms.ToolStripProgressBar();
             this.form_sc = new System.Windows.Forms.SplitContainer();
@@ -46,10 +50,8 @@
             this.columnHeader2 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader3 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.button3 = new System.Windows.Forms.Button();
-            this.новоеПисьмоToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripMenuItem1 = new System.Windows.Forms.ToolStripSeparator();
-            this.изменитьПарольToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.выходToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.шифрованиеToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.запросПубличногоКлючаToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.menuStrip1.SuspendLayout();
             this.statusStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.form_sc)).BeginInit();
@@ -64,7 +66,8 @@
             // 
             this.menuStrip1.BackColor = System.Drawing.SystemColors.ControlLightLight;
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.опцииToolStripMenuItem});
+            this.опцииToolStripMenuItem,
+            this.шифрованиеToolStripMenuItem});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
             this.menuStrip1.Size = new System.Drawing.Size(660, 24);
@@ -81,6 +84,30 @@
             this.опцииToolStripMenuItem.Name = "опцииToolStripMenuItem";
             this.опцииToolStripMenuItem.Size = new System.Drawing.Size(56, 20);
             this.опцииToolStripMenuItem.Text = "Опции";
+            // 
+            // новоеПисьмоToolStripMenuItem
+            // 
+            this.новоеПисьмоToolStripMenuItem.Name = "новоеПисьмоToolStripMenuItem";
+            this.новоеПисьмоToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.новоеПисьмоToolStripMenuItem.Text = "Новое письмо";
+            this.новоеПисьмоToolStripMenuItem.Click += new System.EventHandler(this.новоеПисьмоToolStripMenuItem_Click);
+            // 
+            // toolStripMenuItem1
+            // 
+            this.toolStripMenuItem1.Name = "toolStripMenuItem1";
+            this.toolStripMenuItem1.Size = new System.Drawing.Size(177, 6);
+            // 
+            // изменитьПарольToolStripMenuItem
+            // 
+            this.изменитьПарольToolStripMenuItem.Name = "изменитьПарольToolStripMenuItem";
+            this.изменитьПарольToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.изменитьПарольToolStripMenuItem.Text = "Изменить пароль";
+            // 
+            // выходToolStripMenuItem
+            // 
+            this.выходToolStripMenuItem.Name = "выходToolStripMenuItem";
+            this.выходToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.выходToolStripMenuItem.Text = "Выход";
             // 
             // statusStrip1
             // 
@@ -284,29 +311,20 @@
             this.button3.Visible = false;
             this.button3.Click += new System.EventHandler(this.button3_Click);
             // 
-            // новоеПисьмоToolStripMenuItem
+            // шифрованиеToolStripMenuItem
             // 
-            this.новоеПисьмоToolStripMenuItem.Name = "новоеПисьмоToolStripMenuItem";
-            this.новоеПисьмоToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
-            this.новоеПисьмоToolStripMenuItem.Text = "Новое письмо";
-            this.новоеПисьмоToolStripMenuItem.Click += new System.EventHandler(this.новоеПисьмоToolStripMenuItem_Click);
+            this.шифрованиеToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.запросПубличногоКлючаToolStripMenuItem});
+            this.шифрованиеToolStripMenuItem.Name = "шифрованиеToolStripMenuItem";
+            this.шифрованиеToolStripMenuItem.Size = new System.Drawing.Size(92, 20);
+            this.шифрованиеToolStripMenuItem.Text = "Шифрование";
             // 
-            // toolStripMenuItem1
+            // запросПубличногоКлючаToolStripMenuItem
             // 
-            this.toolStripMenuItem1.Name = "toolStripMenuItem1";
-            this.toolStripMenuItem1.Size = new System.Drawing.Size(177, 6);
-            // 
-            // изменитьПарольToolStripMenuItem
-            // 
-            this.изменитьПарольToolStripMenuItem.Name = "изменитьПарольToolStripMenuItem";
-            this.изменитьПарольToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
-            this.изменитьПарольToolStripMenuItem.Text = "Изменить пароль";
-            // 
-            // выходToolStripMenuItem
-            // 
-            this.выходToolStripMenuItem.Name = "выходToolStripMenuItem";
-            this.выходToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
-            this.выходToolStripMenuItem.Text = "Выход";
+            this.запросПубличногоКлючаToolStripMenuItem.Name = "запросПубличногоКлючаToolStripMenuItem";
+            this.запросПубличногоКлючаToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.запросПубличногоКлючаToolStripMenuItem.Text = "Запрос ключа";
+            this.запросПубличногоКлючаToolStripMenuItem.Click += new System.EventHandler(this.запросПубличногоКлючаToolStripMenuItem_Click);
             // 
             // MainForm
             // 
@@ -362,6 +380,8 @@
         private System.Windows.Forms.ToolStripSeparator toolStripMenuItem1;
         private System.Windows.Forms.ToolStripMenuItem изменитьПарольToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem выходToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem шифрованиеToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem запросПубличногоКлючаToolStripMenuItem;
     }
 }
 

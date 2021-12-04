@@ -477,6 +477,12 @@ namespace AMail
             if (result == DialogResult.Cancel) return;
             LoadBoxMessages(selectedBoxId, selectedInboxId, GetColumnName(selectedBoxName));
         }
+
+        private void запросПубличногоКлючаToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (selectedInboxId == 0) return;
+            _ = new RequestKey(selectedInboxId, selectedInbox.Login).ShowDialog();
+        }
     }
 }
     

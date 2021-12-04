@@ -42,6 +42,25 @@ namespace AMail
                 Close();
             }
         }
+        void SetKeySentOrRequest()
+        {
+            //если запрос ключа
+            if (message.Headers.IndexOf(Helper.HeaderKeyRequest) != -1)
+            {
+                sent_receive_key_b.Text = "Отправить ключ";
+                sent_receive_key_b.Click += sent_key_b_Click;
+                sent_receive_key_b.Visible = true;
+                return;
+            }
+            //если ключ пришёл
+            if (message.Headers.IndexOf(Helper.HeaderKeySent) != -1)
+            {
+                sent_receive_key_b.Text = "Принять ключ";
+                sent_receive_key_b.Click += receive_key_b_Click;
+                sent_receive_key_b.Visible = true;
+                return;
+            }
+        }
         void InitializeForm(string boxName)
         {
             isEncrypted = message.Headers.IndexOf(Helper.HeaderEncrypt) != -1;
@@ -58,8 +77,7 @@ namespace AMail
                         encrypt_b.Enabled = isEncrypted;
                         ecp_b.Enabled = isECP;
                         delete_b.Click += trash_Click;
-                        sent_key_b.Visible = message.Headers
-                            .IndexOf(Helper.HeaderKeyRequest) != -1;
+                        SetKeySentOrRequest();
                         break;
                     case Helper.Outbox:
                         delete_b.Click += trash_Click;
@@ -222,6 +240,19 @@ namespace AMail
                 MessageBoxIcon.Error);
                 return;
             }
+        }
+        private void sent_key_b_Click(object sender, EventArgs e)
+        {
+            //проверить наличие ключа для получателя в БД in_key
+            //сформировать ключ, если не существует и добавить в базу
+            //отправить ключ собеседнику и добавить письмо на сервер
+        }
+        private void receive_key_b_Click(object sender, EventArgs e)
+        {
+            //проверить наличие ключа в БД
+            //добавить или перезаписать ключ в БД out_key
+            //сохранить в папке собеседника
+            //теперь можем отправлять ему зашифрованные письма!
         }
     }
 }

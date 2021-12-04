@@ -294,5 +294,20 @@ namespace AMail
             var isSent = cmd.ExecuteScalar();
             return Convert.ToBoolean(isSent);
         }
+        public List<string> GetFriendsWithOutKey(int inboxId)
+        {
+            var friends = new List<string>();
+            var sql = "SELECT address FROM friends f" +
+                " INNER JOIN out_keys ON f.id = friend_id" +
+                " WHERE inbox_id = @inboxId";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@inboxId", inboxId);
+            var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                friends.Add(reader.GetString(0));
+            }
+            return friends;
+        }
     }
 }

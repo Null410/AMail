@@ -15,6 +15,7 @@ namespace AMail
         public const string HeaderEncrypt = "X-Encrypted";
         public const string HeaderECP = "X-ECP";
         public const string HeaderKeyRequest = "X-KeyRequest";
+        public const string HeaderKeySent = "X-KeySent";
         public static string GetInboxDir(string login)
         {
             return $@"{IndoxesDir}\{login}";
