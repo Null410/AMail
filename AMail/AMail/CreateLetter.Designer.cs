@@ -282,7 +282,7 @@
             this.button6.TabIndex = 11;
             this.button6.Text = "Сохранить черновик";
             this.button6.UseVisualStyleBackColor = true;
-            this.button6.Click += new System.EventHandler(this.button6_Click);
+            this.button6.Click += new System.EventHandler(this.save_draft_b_Click);
             // 
             // delete_attachment_b
             // 

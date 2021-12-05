@@ -40,7 +40,7 @@
             this.attachments_lb = new System.Windows.Forms.ListBox();
             this.attachments_b = new System.Windows.Forms.Button();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
-            this.encrypt_b = new System.Windows.Forms.Button();
+            this.decrypt_b = new System.Windows.Forms.Button();
             this.ecp_b = new System.Windows.Forms.Button();
             this.delete_b = new System.Windows.Forms.Button();
             this.restore_b = new System.Windows.Forms.Button();
@@ -199,7 +199,7 @@
             this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
             this.tableLayoutPanel1.Controls.Add(this.is_encrypt_cb, 0, 0);
             this.tableLayoutPanel1.Controls.Add(this.is_ecp_cb, 0, 1);
-            this.tableLayoutPanel1.Controls.Add(this.encrypt_b, 1, 0);
+            this.tableLayoutPanel1.Controls.Add(this.decrypt_b, 1, 0);
             this.tableLayoutPanel1.Controls.Add(this.ecp_b, 1, 1);
             this.tableLayoutPanel1.Location = new System.Drawing.Point(12, 97);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
@@ -209,15 +209,16 @@
             this.tableLayoutPanel1.Size = new System.Drawing.Size(626, 54);
             this.tableLayoutPanel1.TabIndex = 7;
             // 
-            // encrypt_b
+            // decrypt_b
             // 
-            this.encrypt_b.Location = new System.Drawing.Point(492, 3);
-            this.encrypt_b.Name = "encrypt_b";
-            this.encrypt_b.Size = new System.Drawing.Size(131, 21);
-            this.encrypt_b.TabIndex = 5;
-            this.encrypt_b.Text = "Расшифровать";
-            this.encrypt_b.UseVisualStyleBackColor = true;
-            this.encrypt_b.Visible = false;
+            this.decrypt_b.Location = new System.Drawing.Point(492, 3);
+            this.decrypt_b.Name = "decrypt_b";
+            this.decrypt_b.Size = new System.Drawing.Size(131, 21);
+            this.decrypt_b.TabIndex = 5;
+            this.decrypt_b.Text = "Расшифровать";
+            this.decrypt_b.UseVisualStyleBackColor = true;
+            this.decrypt_b.Visible = false;
+            this.decrypt_b.Click += new System.EventHandler(this.decrypt_b_Click);
             // 
             // ecp_b
             // 
@@ -357,7 +358,7 @@
         private System.Windows.Forms.SplitContainer splitContainer1;
         private System.Windows.Forms.ListBox attachments_lb;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
-        private System.Windows.Forms.Button encrypt_b;
+        private System.Windows.Forms.Button decrypt_b;
         private System.Windows.Forms.Button ecp_b;
         private System.Windows.Forms.WebBrowser message_wb;
         private System.Windows.Forms.Label label4;

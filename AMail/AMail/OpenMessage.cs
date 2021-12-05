@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -76,8 +77,8 @@ namespace AMail
                 switch (boxName)
                 {
                     case Helper.Incoming:
-                        encrypt_b.Visible = ecp_b.Visible = true;
-                        encrypt_b.Enabled = isEncrypted;
+                        decrypt_b.Visible = ecp_b.Visible = true;
+                        decrypt_b.Enabled = isEncrypted;
                         ecp_b.Enabled = isECP;
                         delete_b.Click += trash_Click;
                         SetKeySentOrRequest();
@@ -429,6 +430,44 @@ namespace AMail
         {
             Enabled = isEnabled;
             Text = isEnabled ? "Письмо" : "Выполнение операции...";
+        }
+
+        private void decrypt_b_Click(object sender, EventArgs e)
+        {
+            var from = message.From.Mailboxes.FirstOrDefault().Address;
+            int friendId = Database.GetInstance().GetFriendId(from, inboxId);
+            var RSAInPath = Database.GetInstance().GetPrivateInKeyPath(friendId);
+            //расшифровать текст и добавить на форму
+            DecryptMessage(RSAInPath);
+            SetMessage();
+            decrypt_b.Enabled = false;
+        }
+        private void DecryptMessage(string RSAFileName)
+        {
+            var encryptedKey = message.Headers[message.Headers
+                .IndexOf(Helper.HeaderEncrypt)].Value;
+            var symmetricKey = Crypto.DecryptKey(System.IO.File.ReadAllText(RSAFileName),
+                Convert.FromBase64String(encryptedKey));
+            //расшифровать текст сообщения из HTML body
+            var data = Crypto.Decrypt(Convert.FromBase64String(message.HtmlBody),
+                symmetricKey);//Encording.Default.
+            var builder = new BodyBuilder();
+            builder.TextBody = "-";
+            builder.HtmlBody = Encoding.Default.GetString(data);
+            //расшифровать вложения
+            foreach (var attachment in message.Attachments)
+            {
+                var mimePart = (MimePart)attachment;
+                var fileName = mimePart.FileName;
+                if (string.IsNullOrEmpty(fileName)) continue;
+                using (MemoryStream stream = new MemoryStream())
+                {
+                    mimePart.Content.DecodeTo(stream);
+                    data = Crypto.Decrypt(stream.ToArray(), symmetricKey);
+                }
+                builder.Attachments.Add(fileName, data);
+            }
+            message.Body = builder.ToMessageBody();
         }
     }
 }

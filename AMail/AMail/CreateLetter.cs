@@ -8,6 +8,7 @@ using System.Text;
 using MimeKit;
 using System.Windows.Forms;
 using System.Data.SqlClient;
+using System.IO;
 
 namespace AMail
 {
@@ -198,8 +199,7 @@ namespace AMail
             message.Body = builder.ToMessageBody();
             return message;
         }
-        //черновик
-        private void button6_Click(object sender, EventArgs e)
+        private void save_draft_b_Click(object sender, EventArgs e)
         {
             string messagePath;
             var login = Database.GetInstance().GetInboxLogin(inboxId);
@@ -312,6 +312,32 @@ namespace AMail
             }
             return true;
         }
+        private void EncryptMessage(ref MimeMessage message, string RSAFileName)
+        {
+            var symmetricKey = Crypto.GetRandomKey();
+            var data = Crypto.Encrypt(Encoding.Default.GetBytes(message.HtmlBody),
+                symmetricKey);
+            //зашифровать текст сообщения из HTML body
+            var builder = new BodyBuilder();
+            builder.TextBody = "-";
+            builder.HtmlBody = Convert.ToBase64String(data);
+            //зашифровать вложения (для каждого свой вектор инициализации) 
+            foreach (var attachment in message.Attachments)
+            {
+                var mimePart = (MimePart)attachment;
+                var fileName = mimePart.FileName;
+                if (string.IsNullOrEmpty(fileName)) continue;
+                using (MemoryStream stream = new MemoryStream())
+                {
+                    mimePart.Content.DecodeTo(stream);
+                    data = Crypto.Encrypt(stream.ToArray(), symmetricKey);
+                }
+                builder.Attachments.Add(fileName, data);
+            }
+            var encryptKey = Crypto.EncryptKey(System.IO.File.ReadAllText(RSAFileName), symmetricKey);
+            message.Headers.Add(Helper.HeaderEncrypt, Convert.ToBase64String(encryptKey));
+            message.Body = builder.ToMessageBody();
+        }
         private void sent_b_Click(object sender, EventArgs e)
         {
             var to = GetTo();
@@ -319,17 +345,30 @@ namespace AMail
             string messagePath;
             var login = Database.GetInstance().GetInboxLogin(inboxId);
             var message = BuildMessage(login, to);
-            //если необходимо, то зашифровать и/или подписать!!! Добавить headers
-            /*
-            if (is_encrypt_cb.Checked)
+            try
             {
-                message.Headers.Add(Helper.HeaderEncrypt, "");
+                if (is_encrypt_cb.Checked)
+                {
+                    int friendId = Database.GetInstance().GetFriendId(to, inboxId);
+                    var RSAOutPath = Database.GetInstance().GetPublicOutKeyPath(friendId);
+                    EncryptMessage(ref message, RSAOutPath);
+                }
+                if (is_ecp_cb.Checked)
+                {
+                    //сгенерировать ключ, если его нет
+                    //добавить публичный ключ
+                    //подписать приватным
+                }
             }
-            if (is_ecp_cb.Checked)
+            catch(Exception ex)
             {
-                message.Headers.Add(Helper.HeaderECP, "");
+                MessageBox.Show(ex.Message,
+                        "Ошибка",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                return;
             }
-             */
+           
             SqlTransaction transaction = null;
             int boxId = Database.GetInstance().GetBoxId(Helper.Outbox);
             if (letterId == 0)

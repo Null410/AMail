@@ -328,6 +328,14 @@ namespace AMail
             cmd.Parameters.AddWithValue("@id", friendId);
             return Convert.ToString(cmd.ExecuteScalar());
         }
+        public string GetPrivateInKeyPath(int friendId)
+        {
+            var sql = "SELECT in_private_key_path FROM friends" +
+                " WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@id", friendId);
+            return Convert.ToString(cmd.ExecuteScalar());
+        }
         public string GetPublicOutKeyPath(int friendId)
         {
             var sql = "SELECT out_public_key_path FROM friends" +
