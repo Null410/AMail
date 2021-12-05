@@ -440,7 +440,7 @@ namespace AMail
             int letterId = Int32.Parse(mails_lv.SelectedItems[0].SubItems[2].Text);
             if (!String.Equals(selectedBoxName, Helper.Drafts))
             {
-                using (var openMessage = new OpenMessage(selectedBoxName, letterId))
+                using (var openMessage = new OpenMessage(selectedBoxName, letterId, selectedInboxId))
                 {
                     var result = openMessage.ShowDialog();
                     if (result != DialogResult.Yes) return;

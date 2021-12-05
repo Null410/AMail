@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Data.SqlClient;
 using System.Drawing;
 using System.Linq;
 using System.Text;
@@ -14,14 +15,16 @@ namespace AMail
     public partial class OpenMessage : Form
     {
         int letterId;
+        int inboxId;
         bool isEncrypted;
         bool isECP;
         MimeMessage message;
 
-        public OpenMessage(string boxName, int letterId)
+        public OpenMessage(string boxName, int letterId, int inboxId)
         {
             InitializeComponent();
             this.letterId = letterId;
+            this.inboxId = inboxId;
             LoadMessage();
             InitializeForm(boxName);
             SetMessage();
@@ -241,18 +244,117 @@ namespace AMail
                 return;
             }
         }
+        private void CreateSaveInKeys(string login, string friend, out string publicPath, out string privatePath)
+        {
+            string friendDir = Helper.GetFriendDir(login, friend);
+            //создаем директорию
+            Helper.CreateDir(friendDir);
+            //формируем ключи и сохраняем по указанным путям
+            publicPath = Helper.GetKeyPath(friendDir, Helper.PublicInKey);
+            privatePath = Helper.GetKeyPath(friendDir, Helper.PrivateInKey);
+            Crypto.SaveRandomRSAKeys(publicPath, privatePath);  
+        }
+        public MimeMessage BuildKeyMessage(string publicKeyPath, string from, string to)
+        {
+            var message = new MimeMessage();
+            message.Subject = "Отправка публичного ключа для шифрования";
+            message.From.Add(new MailboxAddress("", from));
+            message.To.Add(new MailboxAddress("", to));
+            message.Headers.Add(Helper.HeaderKeySent, "Public key sent");
+            var builder = new BodyBuilder();
+            var text = $"Ваш запрос на получение публичного ключа от {from}" +
+                " одобрен пользователем! Подвердите принятие ключа для шифрования.";
+            builder.TextBody = text;
+            builder.HtmlBody = text;
+            builder.Attachments.Add(publicKeyPath);
+            message.Body = builder.ToMessageBody();
+            return message;
+        }
         private void sent_key_b_Click(object sender, EventArgs e)
         {
-            //проверить наличие ключа для получателя в БД in_key
-            //сформировать ключ, если не существует и добавить в базу
-            //отправить ключ собеседнику и добавить письмо на сервер
+            SqlTransaction transaction = null;
+            try
+            {
+                FormEnabled(false);
+                //проверить наличие пользователя
+                var address = message.From.Mailboxes.FirstOrDefault().Address;
+                int friendId = Database.GetInstance().GetFriendId(address, inboxId);
+                var login = Database.GetInstance().GetInboxLogin(inboxId);
+                string publicPath, privatePath;
+                //если пользователь не существует сформировать ключи и добавить
+                if (friendId == 0)
+                {
+                    CreateSaveInKeys(login, address, out publicPath, out privatePath);
+                    //добавляем в базу пользователя и пути
+                    Database.GetInstance().AddFriend(inboxId, address, publicPath,
+                        privatePath);
+                }
+                else
+                {
+                    //если получатель существует проверить наличие ключа в БД in_key_path
+                    publicPath = Database.GetInstance().GetPublicInKeyPath(friendId);
+                    //если ключа нет
+                    if (publicPath == String.Empty)
+                    {
+                        CreateSaveInKeys(login, address, out publicPath, out privatePath);
+                        //обновляем в базе пути
+                        Database.GetInstance().UpdateFriendInKeys(friendId, publicPath,
+                            privatePath);
+                    }
+                }
+                Text = "Ключи сгенерированы. Выполнение операции...";
+                //отправить ключ собеседнику и добавить письмо на сервер
+                int boxId = Database.GetInstance().GetBoxId(Helper.Outbox);
+                int letterId = Database.GetInstance().GetNewLetterId();
+                var messagePath = $@"{Helper.GetInboxDir(login)}\{letterId}.eml";
+                var keyMessage = BuildKeyMessage(publicPath, login, address);
+                transaction = Database.GetInstance().connection.BeginTransaction("SendPublicKey");
+                Database.GetInstance().AddLetter(letterId, inboxId,
+                    keyMessage.Subject, address, boxId, messagePath, transaction);
+                Client.GetInstance().SendMessage(keyMessage);
+                bool isOutboxSent = Client.GetInstance().MessageToSent(keyMessage);
+                keyMessage.WriteTo(messagePath);
+                transaction.Commit();
+                if (!isOutboxSent)
+                {
+                    MessageBox.Show("Письмо с ключом отправлено получателю," +
+                        " но может отсутствовать в папке на сервере!",
+                    "Внимание",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                }
+            }
+            catch (Exception ex)
+            {
+                if (transaction != null)
+                {
+                    transaction.Rollback();
+                }
+                MessageBox.Show(ex.Message,
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                FormEnabled();
+                return;
+            }
+            FormEnabled();
+            MessageBox.Show("Письмо с ключом отправлено!",
+                        "Успешно",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+            DialogResult = DialogResult.Yes;
         }
         private void receive_key_b_Click(object sender, EventArgs e)
         {
             //проверить наличие ключа в БД
-            //добавить или перезаписать ключ в БД out_key
+            //добавить или перезаписать ключ в БД out_public_key
             //сохранить в папке собеседника
             //теперь можем отправлять ему зашифрованные письма!
+        }
+        void FormEnabled(bool isEnabled = true)
+        {
+            Enabled = isEnabled;
+            Text = isEnabled ? "Письмо" : "Выполнение операции...";
         }
     }
 }

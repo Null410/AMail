@@ -93,6 +93,7 @@
     <Compile Include="CreateLetter.Designer.cs">
       <DependentUpon>CreateLetter.cs</DependentUpon>
     </Compile>
+    <Compile Include="Crypto.cs" />
     <Compile Include="Database.cs" />
     <Compile Include="Feistel.cs" />
     <Compile Include="Helper.cs" />

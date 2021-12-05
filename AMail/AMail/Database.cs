@@ -312,5 +312,93 @@ namespace AMail
             }  
             return friends;
         }
+        public int GetFriendId(string address, int inboxId)
+        {
+            var sql = "SELECT id FROM friends" +
+                " WHERE address = @address AND inbox_id = @inboxId";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@address", address);
+            cmd.Parameters.AddWithValue("@inboxId", inboxId);
+            return Convert.ToInt32(cmd.ExecuteScalar());
+        }
+        public string GetPublicInKeyPath(int friendId)
+        {
+            var sql = "SELECT in_public_key_path FROM friends" +
+                " WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@id", friendId);
+            return Convert.ToString(cmd.ExecuteScalar());
+        }
+        public int AddFriend(int inboxId, string address, string inPublicKeyPath,
+            string inPrivateKeyPath, SqlTransaction transaction = null)
+        {
+            var sql = "SELECT NEXT VALUE FOR seq_friend";
+            var cmd = new SqlCommand(sql, connection);
+            if (transaction != null)
+                cmd.Transaction = transaction;
+            var id = Int32.Parse(cmd.ExecuteScalar().ToString());
+            sql = "INSERT INTO friends (id, address, in_public_key_path," +
+                " in_private_key_path, inbox_id)" +
+                " VALUES (@id, @address, @inPublicKeyPath," +
+                " @inPrivateKeyPath, @inboxId)";
+            cmd = new SqlCommand(sql, connection);
+            if (transaction != null)
+                cmd.Transaction = transaction;
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@address", address);
+            cmd.Parameters.AddWithValue("@inPublicKeyPath", inPublicKeyPath);
+            cmd.Parameters.AddWithValue("@inPrivateKeyPath", inPrivateKeyPath);
+            cmd.Parameters.AddWithValue("@inboxId", inboxId);
+            cmd.ExecuteNonQuery();
+            return id;
+        }
+        public int AddFriend(int inboxId, string address,
+            string outPublicKeyPath, SqlTransaction transaction = null)
+        {
+            var sql = "SELECT NEXT VALUE FOR seq_friend";
+            var cmd = new SqlCommand(sql, connection);
+            if (transaction != null)
+                cmd.Transaction = transaction;
+            var id = Int32.Parse(cmd.ExecuteScalar().ToString());
+            sql = "INSERT INTO friends (id, address, out_public_key_path, inbox_id)" +
+                " VALUES (@id, @address, @outPublicKeyPath, @inboxId)";
+            cmd = new SqlCommand(sql, connection);
+            if (transaction != null)
+                cmd.Transaction = transaction;
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@address", address);
+            cmd.Parameters.AddWithValue("@outPublicKeyPath", outPublicKeyPath);
+            cmd.Parameters.AddWithValue("@inboxId", inboxId);
+            cmd.ExecuteNonQuery();
+            return id;
+        }
+        public void UpdateFriendInKeys(int id, string inPublicKeyPath, string inPrivateKeyPath,
+            SqlTransaction transaction = null)
+        {
+            var sql = "UPDATE friends SET" +
+                " in_public_key_path = @inPublicKeyPath," +
+                " in_private_key_path = @inPrivateKeyPath" +
+                " WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            if (transaction != null)
+                cmd.Transaction = transaction;
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@inPublicKeyPath", inPublicKeyPath);
+            cmd.Parameters.AddWithValue("@inPrivateKeyPath", inPrivateKeyPath);
+            cmd.ExecuteNonQuery();
+        }
+        public void UpdateFriendOutKey(int id, string outPublicKeyPath,
+            SqlTransaction transaction = null)
+        {
+            var sql = "UPDATE friends SET" +
+                " out_public_key_path = @outPublicKeyPath" + 
+                " WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            if (transaction != null)
+                cmd.Transaction = transaction;
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@outPublicKeyPath", outPublicKeyPath);
+            cmd.ExecuteNonQuery();
+        }
     }
 }

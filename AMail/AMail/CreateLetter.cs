@@ -287,7 +287,7 @@ namespace AMail
             if (letterId == 0)
             {
                 //отправить новое сообщение
-                Enabled = false;
+                FormEnabled(false);
                 try
                 {
                     int letterId = Database.GetInstance().GetNewLetterId();
@@ -318,10 +318,10 @@ namespace AMail
                         "Ошибка",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Error);
-                    Enabled = true;
+                    FormEnabled();
                     return;
                 }
-                Enabled = true;
+                FormEnabled();
                 MessageBox.Show("Сообщение отправлено!",
                         "Успешно",
                         MessageBoxButtons.OK,
@@ -329,7 +329,7 @@ namespace AMail
                 DialogResult = DialogResult.Yes;
                 return;
             }
-            Enabled = false;
+            FormEnabled(false);
             //отправить из черновика
             try
             {
@@ -360,15 +360,20 @@ namespace AMail
                     "Ошибка",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
-                Enabled = true;
+                FormEnabled();
                 return;
             }
-            Enabled = true;
+            FormEnabled();
             MessageBox.Show("Письмо отправлено из черновиков!",
                         "Успешно",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
             DialogResult = DialogResult.Yes;
+        }
+        void FormEnabled(bool isEnabled = true)
+        {
+            Enabled = isEnabled;
+            Text = isEnabled ? "Письмо" : "Выполнение операции...";
         }
         struct MarkedAttachment
         {

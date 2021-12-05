@@ -16,10 +16,11 @@ namespace AMail
         public const string HeaderECP = "X-ECP";
         public const string HeaderKeyRequest = "X-KeyRequest";
         public const string HeaderKeySent = "X-KeySent";
-        public static string GetInboxDir(string login)
-        {
-            return $@"{IndoxesDir}\{login}";
-        }
+
+        public const string PublicInKey = "publicIn.key";
+        public const string PrivateInKey = "privateIn.key";
+        public const string PublicOutKey = "publicOut.key";
+
         public const string Incoming = "Входящие";
         public const string Outbox = "Отправленные";
         public const string Drafts = "Черновики";
@@ -28,10 +29,14 @@ namespace AMail
         public const int ImapPort = 993;
         public const int SmtpPort = 465;
         public const int Pop3Port = 995;
+        public static string GetInboxDir(string login)
+        {
+            return $@"{IndoxesDir}\{login}";
+        }
         /// <summary>
-        /// Создает/пересоздает каталог папок для пользователя, включая корневую папку аккаунта
-        /// </summary>
-        /// <param name="login">Логин аккаунта</param>
+         /// Создает/пересоздает каталог папок для пользователя, включая корневую папку аккаунта
+         /// </summary>
+         /// <param name="login">Логин аккаунта</param>
         public static void CreateDirs(string login)
         {
             var inboxDir = GetInboxDir(login);
@@ -41,6 +46,23 @@ namespace AMail
             }
             Directory.CreateDirectory(inboxDir);
             Directory.CreateDirectory($@"{inboxDir}\{ECPKeys}");
+        }
+        /// <summary>
+        /// Создает директорию по указанному пути, если не существует
+        /// </summary>
+        /// <param name="dir"></param>
+        public static void CreateDir(string dir)
+        {
+            if (Directory.Exists(dir)) return;
+            Directory.CreateDirectory(dir);
+        }
+        public static string GetFriendDir(string login, string friend)
+        {
+            return Path.Combine(GetInboxDir(login), friend);
+        }
+        public static string GetKeyPath(string friendDir, string keyName)
+        {
+            return Path.Combine(friendDir, keyName);
         }
         public static void DeleteIboxDir(string login)
         {
