@@ -14,8 +14,9 @@ namespace AMail
     public partial class CreateLetter : Form
     {
         int letterId;
-        MimeMessage message;
+        MimeMessage loadedMessage;
         List<string> attachments;
+        List<string> friends;
         int inboxId;
         public CreateLetter(int inboxId, int letterId = 0)
         {
@@ -23,16 +24,24 @@ namespace AMail
             attachments = new List<string>();
             this.letterId = letterId;
             this.inboxId = inboxId;
+            LoadFriends();
             if (letterId == 0) return;
             LoadMessage();
             SetMessage();
+        }
+        void LoadFriends()
+        {
+            to_cb.Items.Add("(получатель не выбран)");
+            friends = Database.GetInstance().GetFriendsWithOutKey(inboxId);
+            to_cb.Items.AddRange(friends.ToArray());
+            to_cb.SelectedIndex = 0;
         }
         void LoadMessage()
         {
             try
             {
                 var messagePath = Database.GetInstance().GetLetterPath(letterId);
-                this.message = MimeMessage.Load(messagePath);
+                this.loadedMessage = MimeMessage.Load(messagePath);
             }
             catch (Exception ex)
             {
@@ -45,14 +54,14 @@ namespace AMail
         }
         void SetMessage()
         {
-            sbj_tb.Text = message.Subject;
-            is_encrypt_cb.Checked = message.Headers.IndexOf(Helper.HeaderEncrypt) != -1;
-            is_ecp_cb.Checked = message.Headers.IndexOf(Helper.HeaderECP) != -1;
+            sbj_tb.Text = loadedMessage.Subject;
+            is_encrypt_cb.Checked = loadedMessage.Headers.IndexOf(Helper.HeaderEncrypt) != -1;
+            is_ecp_cb.Checked = loadedMessage.Headers.IndexOf(Helper.HeaderECP) != -1;
             SetTo(is_encrypt_cb.Checked);
-            message_rtb.Text = message.HtmlBody != null
-                ? message.HtmlBody
-                : message.TextBody;
-            foreach (var attachment in message.Attachments)
+            message_rtb.Text = loadedMessage.HtmlBody != null
+                ? loadedMessage.HtmlBody
+                : loadedMessage.TextBody;
+            foreach (var attachment in loadedMessage.Attachments)
             {
                 var fileName = ((MimePart)attachment).FileName;
                 if (string.IsNullOrEmpty(fileName)) continue;
@@ -64,13 +73,20 @@ namespace AMail
         }
         void SetTo(bool isEncrypt = false)
         {
+            var mailBox = loadedMessage.To.Mailboxes.FirstOrDefault();
+            if (mailBox == null)
+                return;
+            var address = mailBox.Address;
             if (!isEncrypt)
             {
-                var mailBox = message.To.Mailboxes.FirstOrDefault();
-                if (mailBox == null)
-                    return;
-                to_tb.Text = mailBox.Address;
+                to_tb.Text = address;
                 return;
+            }
+            to_tb.Visible = false;
+            to_cb.Visible = true;
+            if (friends.Contains(address))
+            {
+                to_cb.SelectedItem = address;
             }
         }
 
@@ -124,12 +140,11 @@ namespace AMail
             var message = new MimeMessage();
             message.Subject = sbj_tb.Text.Trim();
             message.From.Add(new MailboxAddress("", from));
-            if (to.Length != 0)
+            if (!String.IsNullOrEmpty(to))
                 message.To.Add(new MailboxAddress("", to));
             var builder = new BodyBuilder();
             builder.TextBody = "-";
             builder.HtmlBody = message_rtb.Text.Replace("\n", "<br>");
-            //br?
             //если новый черновик или отправляемое письмо
             if (letterId == 0)
             {
@@ -155,7 +170,7 @@ namespace AMail
             if (attachments.Count != 0)
             {
                 //записать старые вложения которые есть в новом списке
-                foreach (var attachment in this.message.Attachments)
+                foreach (var attachment in this.loadedMessage.Attachments)
                 {
                     var mimePart = (MimePart)attachment;
                     var fileName = mimePart.FileName;
@@ -183,12 +198,21 @@ namespace AMail
             message.Body = builder.ToMessageBody();
             return message;
         }
+        //черновик
         private void button6_Click(object sender, EventArgs e)
         {
             string messagePath;
             var login = Database.GetInstance().GetInboxLogin(inboxId);
-            var to = to_tb.Text.Trim();
+            var to = GetTo();
             var message = BuildMessage(login, to);
+            if (is_encrypt_cb.Checked)
+            {
+                message.Headers.Add(Helper.HeaderEncrypt, "");
+            }
+            if (is_ecp_cb.Checked)
+            {
+                message.Headers.Add(Helper.HeaderECP, "");
+            }
             if (letterId == 0)
             {
                 //добавить новый черновик
@@ -262,27 +286,50 @@ namespace AMail
             attachments.Remove(Convert.ToString(attachment));
             attachments_lb.Items.RemoveAt(attachments_lb.SelectedIndex);
         }
+        /// <summary>
+        /// Получение адреса из text_box или combo_box
+        /// </summary>
+        /// <returns>Указанный адрес</returns>
         private string GetTo()
         {
-            var to = to_tb.Text.Trim();
-            if (to.Length == 0)
+            if (is_encrypt_cb.Checked)
+            {
+                if (to_cb.SelectedIndex == 0)
+                    return String.Empty;
+                return to_cb.SelectedItem.ToString().Trim();
+            }
+            return to_tb.Text.Trim();
+        }
+        private bool CheckTo(string to)
+        {
+            if (String.IsNullOrEmpty(to))
             {
                 MessageBox.Show("Получатель не указан!",
                         "Ошибка",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
-                return null;
+                return false;
             }
-            return to;
+            return true;
         }
         private void sent_b_Click(object sender, EventArgs e)
         {
             var to = GetTo();
-            if (String.IsNullOrEmpty(to)) return;
+            if (!CheckTo(to)) return;
             string messagePath;
             var login = Database.GetInstance().GetInboxLogin(inboxId);
             var message = BuildMessage(login, to);
-
+            //если необходимо, то зашифровать и/или подписать!!! Добавить headers
+            /*
+            if (is_encrypt_cb.Checked)
+            {
+                message.Headers.Add(Helper.HeaderEncrypt, "");
+            }
+            if (is_ecp_cb.Checked)
+            {
+                message.Headers.Add(Helper.HeaderECP, "");
+            }
+             */
             SqlTransaction transaction = null;
             int boxId = Database.GetInstance().GetBoxId(Helper.Outbox);
             if (letterId == 0)
