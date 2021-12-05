@@ -297,7 +297,8 @@ namespace AMail
         public List<string> GetFriendsWithOutKey(int inboxId)
         {
             var friends = new List<string>();
-            var sql = "SELECT address FROM friends WHERE inbox_id = @inboxId";
+            var sql = "SELECT address FROM friends WHERE inbox_id = @inboxId" +
+                " AND  out_public_key_path IS NOT NULL";
             var cmd = new SqlCommand(sql, connection);
             cmd.Parameters.AddWithValue("@inboxId", inboxId);
             using (var reader = cmd.ExecuteReader())
