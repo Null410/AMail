@@ -60,6 +60,7 @@ namespace AMail
                 attachments_lb.Items.Add(new MarkedAttachment(fileName));
             }
             attachments_lb.ClearSelected();
+            delete_draft_b.Visible = true;
         }
         void SetTo(bool isEncrypt = false)
         {
@@ -388,6 +389,35 @@ namespace AMail
             {
                 return FileName;
             }
+        }
+
+        private void delete_draft_b_Click(object sender, EventArgs e)
+        {
+            var result = MessageBox.Show("Черновик будет навсегда удален!" +
+                " Удалить черновик?",
+                "Удаление черновика",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+            if (result != DialogResult.Yes) return;
+            try
+            {
+                var messagePath = Database.GetInstance().GetLetterPath(letterId);
+                Database.GetInstance().DeleteLetter(letterId);
+                Helper.DeleteLetter(messagePath);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message,
+                "Ошибка",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+                return;
+            }
+            MessageBox.Show("Черновик удалён!",
+                "Успешно",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            DialogResult = DialogResult.Yes;
         }
     }
 }

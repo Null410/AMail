@@ -49,6 +49,7 @@
             this.sent_b = new System.Windows.Forms.Button();
             this.button6 = new System.Windows.Forms.Button();
             this.delete_attachment_b = new System.Windows.Forms.Button();
+            this.delete_draft_b = new System.Windows.Forms.Button();
             this.panel1.SuspendLayout();
             this.tableLayoutPanel1.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
@@ -294,6 +295,18 @@
             this.delete_attachment_b.UseVisualStyleBackColor = true;
             this.delete_attachment_b.Click += new System.EventHandler(this.delete_attachment_b_Click);
             // 
+            // delete_draft_b
+            // 
+            this.delete_draft_b.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.delete_draft_b.Location = new System.Drawing.Point(149, 477);
+            this.delete_draft_b.Name = "delete_draft_b";
+            this.delete_draft_b.Size = new System.Drawing.Size(131, 21);
+            this.delete_draft_b.TabIndex = 11;
+            this.delete_draft_b.Text = "Удалить черновик";
+            this.delete_draft_b.UseVisualStyleBackColor = true;
+            this.delete_draft_b.Visible = false;
+            this.delete_draft_b.Click += new System.EventHandler(this.delete_draft_b_Click);
+            // 
             // CreateLetter
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -301,6 +314,7 @@
             this.ClientSize = new System.Drawing.Size(639, 510);
             this.Controls.Add(this.label4);
             this.Controls.Add(this.attachments_lb);
+            this.Controls.Add(this.delete_draft_b);
             this.Controls.Add(this.button6);
             this.Controls.Add(this.delete_attachment_b);
             this.Controls.Add(this.sent_b);
@@ -346,5 +360,6 @@
         private System.Windows.Forms.Button sent_b;
         private System.Windows.Forms.Button button6;
         private System.Windows.Forms.Button delete_attachment_b;
+        private System.Windows.Forms.Button delete_draft_b;
     }
 }
