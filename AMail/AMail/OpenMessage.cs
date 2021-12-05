@@ -344,12 +344,86 @@ namespace AMail
                         MessageBoxIcon.Information);
             DialogResult = DialogResult.Yes;
         }
+        public void SaveOutKey(string login, string friend, MimePart mimePart, out string publicKeyPath)
+        {
+            string friendDir = Helper.GetFriendDir(login, friend);
+            //создаем директорию, если нет
+            Helper.CreateDir(friendDir);
+            //получаем путь и сохраняем ключ
+            publicKeyPath = Helper.GetKeyPath(friendDir, Helper.PublicOutKey);
+            using (var stream = System.IO.File.Create(publicKeyPath))
+            {
+                mimePart.Content.DecodeTo(stream);
+            }
+        }
         private void receive_key_b_Click(object sender, EventArgs e)
         {
-            //проверить наличие ключа в БД
-            //добавить или перезаписать ключ в БД out_public_key
-            //сохранить в папке собеседника
-            //теперь можем отправлять ему зашифрованные письма!
+            //пользователь отправил нам его in key
+            string keyFileName = Helper.PublicInKey;
+            MimePart mimePart = null;
+            foreach (var attachment in message.Attachments)
+            {
+                if (((MimePart)attachment).FileName.Equals(keyFileName))
+                {
+                    mimePart = (MimePart)attachment;
+                    break;
+                }
+            }
+            if (mimePart == null)
+            {
+                MessageBox.Show("Публичный ключ не найден!",
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                //проверить наличие пользователя
+                var address = message.From.Mailboxes.FirstOrDefault().Address;
+                int friendId = Database.GetInstance().GetFriendId(address, inboxId);
+                var login = Database.GetInstance().GetInboxLogin(inboxId);
+                string publicPath;
+                //если пользователь не существует сформировать ключи и добавить
+                if (friendId == 0)
+                {
+                    //добавляем в базу пользователя и путь к его открытому ключу
+                    SaveOutKey(login, address, mimePart, out publicPath);
+                    Database.GetInstance().AddFriend(inboxId, address, publicPath);
+                }
+                else
+                {
+                    //если получатель существует проверить наличие ключа в БД out_key_path
+                    publicPath = Database.GetInstance().GetPublicOutKeyPath(friendId);
+                    //если ключ есть, спросить о перезаписи
+                    if (publicPath != String.Empty || System.IO.File.Exists(publicPath))
+                    {
+                        var result = MessageBox.Show("Публичный ключ пользователя уже существует!\n" +
+                            "Перезаписать ключ?",
+                            "Внимание",
+                            MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Question);
+                        if (result != DialogResult.Yes) return;
+                    }
+                    SaveOutKey(login, address, mimePart, out publicPath);
+                    //обновляем в базе путь
+                    Database.GetInstance().UpdateFriendOutKey(friendId, publicPath);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message,
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
+            MessageBox.Show("Ключ пользователя сохранен!",
+                        "Успешно",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+            Close();
         }
         void FormEnabled(bool isEnabled = true)
         {

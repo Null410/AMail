@@ -297,9 +297,7 @@ namespace AMail
         public List<string> GetFriendsWithOutKey(int inboxId)
         {
             var friends = new List<string>();
-            var sql = "SELECT address FROM friends f" +
-                " INNER JOIN out_keys ON f.id = friend_id" +
-                " WHERE inbox_id = @inboxId";
+            var sql = "SELECT address FROM friends WHERE inbox_id = @inboxId";
             var cmd = new SqlCommand(sql, connection);
             cmd.Parameters.AddWithValue("@inboxId", inboxId);
             using (var reader = cmd.ExecuteReader())
@@ -324,6 +322,14 @@ namespace AMail
         public string GetPublicInKeyPath(int friendId)
         {
             var sql = "SELECT in_public_key_path FROM friends" +
+                " WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@id", friendId);
+            return Convert.ToString(cmd.ExecuteScalar());
+        }
+        public string GetPublicOutKeyPath(int friendId)
+        {
+            var sql = "SELECT out_public_key_path FROM friends" +
                 " WHERE id = @id";
             var cmd = new SqlCommand(sql, connection);
             cmd.Parameters.AddWithValue("@id", friendId);
