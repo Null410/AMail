@@ -13,13 +13,16 @@ namespace AMail
         public const string ECPKeys = "ECPKeys";
         public const string SystemFile = "SystemData.dat";
         public const string HeaderEncrypt = "X-Encrypted";
-        public const string HeaderECP = "X-ECP";
+        public const string HeaderECPSign = "X-ECP";
+        public const string HeaderECPKey = "X-ECPKey";
         public const string HeaderKeyRequest = "X-KeyRequest";
         public const string HeaderKeySent = "X-KeySent";
 
         public const string PublicInKey = "publicIn.key";
         public const string PrivateInKey = "privateIn.key";
         public const string PublicOutKey = "publicOut.key";
+        public const string PublicSignKey = "publicSign.key";
+        public const string PrivateSignKey = "privateSign.key";
 
         public const string Incoming = "Входящие";
         public const string Outbox = "Отправленные";
@@ -46,6 +49,10 @@ namespace AMail
             }
             Directory.CreateDirectory(inboxDir);
             Directory.CreateDirectory($@"{inboxDir}\{ECPKeys}");
+        }
+        public static string GetECPDir(string login)
+        {
+            return Path.Combine(GetInboxDir(login), ECPKeys);
         }
         /// <summary>
         /// Создает директорию по указанному пути, если не существует

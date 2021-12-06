@@ -163,10 +163,16 @@ namespace AMail
             SqlTransaction transaction = null;
             try 
             {
+                //сформировать и сохранить ключи для подписи
+                var dirECP = Helper.GetECPDir(inbox.Login);
+                var publicECP = Helper.GetKeyPath(dirECP, Helper.PublicSignKey);
+                var privateECP = Helper.GetKeyPath(dirECP, Helper.PrivateSignKey);
+                Crypto.SaveRandomRSAKeys(publicECP, privateECP);
                 //начать транзакцию (в случае ошибки откатиться, папка аккаунта удалится при создании)
                 transaction = Database.GetInstance().connection.BeginTransaction("AddInboxTransaction");
                 //добавить аккаунт
-                var inboxId = Database.GetInstance().AddInbox(inbox, lastUID, transaction);
+                var inboxId = Database.GetInstance().AddInbox(inbox, lastUID, publicECP,
+                    privateECP, transaction);
                 //сохранить письма и добавить в базу
                 foreach (var message in messages)
                 {

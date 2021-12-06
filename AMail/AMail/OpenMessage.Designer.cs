@@ -229,6 +229,7 @@
             this.ecp_b.Text = "Проверить подпись";
             this.ecp_b.UseVisualStyleBackColor = true;
             this.ecp_b.Visible = false;
+            this.ecp_b.Click += new System.EventHandler(this.ecp_b_Click);
             // 
             // delete_b
             // 

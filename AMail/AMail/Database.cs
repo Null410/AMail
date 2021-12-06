@@ -100,7 +100,8 @@ namespace AMail
             cmd.Parameters.AddWithValue("@login", login);
             return (int)cmd.ExecuteScalar() != 0;
         }
-        public int AddInbox(Inbox inbox, int lastUID, SqlTransaction transaction)
+        public int AddInbox(Inbox inbox, int lastUID, string publicECP,
+            string privateECP, SqlTransaction transaction)
         {
             var sql = "SELECT NEXT VALUE FOR seq_inbox";
             var cmd = new SqlCommand(sql, connection);
@@ -108,10 +109,12 @@ namespace AMail
             var id = Int32.Parse(cmd.ExecuteScalar().ToString());
             sql = "INSERT INTO inboxes (id, login, password, " +
                 " imap_server, smtp_server, pop3_server," +
-                " imap_port, smtp_port, pop3_port, last_uid)" +
+                " imap_port, smtp_port, pop3_port, last_uid," +
+                " ecp_public_path, ecp_private_path)" +
                 " VALUES (@id, @login, @password," +
                 " @imap_server, @smtp_server, @pop3_server," +
-                " @imap, @smtp, @pop3, @lastUID)";
+                " @imap, @smtp, @pop3, @lastUID," +
+                " @publicECP, @privateECP)";
             cmd = new SqlCommand(sql, connection);
             cmd.Transaction = transaction;
             cmd.Parameters.AddWithValue("@id", id);
@@ -124,6 +127,8 @@ namespace AMail
             cmd.Parameters.AddWithValue("@smtp", inbox.PortSMTP);
             cmd.Parameters.AddWithValue("@pop3", inbox.PortPOP3);
             cmd.Parameters.AddWithValue("@lastUID", lastUID);
+            cmd.Parameters.AddWithValue("@publicECP", publicECP);
+            cmd.Parameters.AddWithValue("@privateECP", privateECP);
             cmd.ExecuteNonQuery();
             return id;
         }
@@ -342,6 +347,22 @@ namespace AMail
                 " WHERE id = @id";
             var cmd = new SqlCommand(sql, connection);
             cmd.Parameters.AddWithValue("@id", friendId);
+            return Convert.ToString(cmd.ExecuteScalar());
+        }
+        public string GetPublicECPPath(int inboxId)
+        {
+            var sql = "SELECT ecp_public_path FROM inboxes" +
+                " WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@id", inboxId);
+            return Convert.ToString(cmd.ExecuteScalar());
+        }
+        public string GetPrivateECPPath(int inboxId)
+        {
+            var sql = "SELECT ecp_private_path FROM inboxes" +
+                " WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@id", inboxId);
             return Convert.ToString(cmd.ExecuteScalar());
         }
         public int AddFriend(int inboxId, string address, string inPublicKeyPath,

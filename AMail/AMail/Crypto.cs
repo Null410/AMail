@@ -99,5 +99,30 @@ namespace AMail
             RSA.FromXmlString(RSAXmlString);
             return RSA.Decrypt(key, false);
         }
+        /// <summary>
+        /// Подпись приватным ключом
+        /// </summary>
+        /// <param name="RSAXmlString">Приватные параметры</param>
+        /// <param name="hash">Хеш данных</param>
+        /// <returns></returns>
+        public static byte[] SignHash(string RSAXmlString, byte[] hash)
+        {
+            RSACryptoServiceProvider RSAalg = new RSACryptoServiceProvider(2048);
+            RSAalg.FromXmlString(RSAXmlString);
+            return RSAalg.SignHash(hash, "SHA512");
+        }
+        /// <summary>
+        /// Проверка подписи
+        /// </summary>
+        /// <param name="RSAXmlString">Публичные параметры</param>
+        /// <param name="hash">Хеш данных</param>
+        /// <param name="signature">Подпись</param>
+        /// <returns></returns>
+        public static bool VerifyHash(string RSAXmlString, byte[] hash, byte[] signature)
+        {
+            RSACryptoServiceProvider RSAalg = new RSACryptoServiceProvider(2048);
+            RSAalg.FromXmlString(RSAXmlString);
+            return RSAalg.VerifyHash(hash, "SHA512", signature);
+        }
     }
 }

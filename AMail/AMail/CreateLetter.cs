@@ -9,6 +9,7 @@ using MimeKit;
 using System.Windows.Forms;
 using System.Data.SqlClient;
 using System.IO;
+using System.Security.Cryptography;
 
 namespace AMail
 {
@@ -57,7 +58,7 @@ namespace AMail
         {
             sbj_tb.Text = loadedMessage.Subject;
             is_encrypt_cb.Checked = loadedMessage.Headers.IndexOf(Helper.HeaderEncrypt) != -1;
-            is_ecp_cb.Checked = loadedMessage.Headers.IndexOf(Helper.HeaderECP) != -1;
+            is_ecp_cb.Checked = loadedMessage.Headers.IndexOf(Helper.HeaderECPSign) != -1;
             SetTo(is_encrypt_cb.Checked);
             message_rtb.Text = loadedMessage.HtmlBody != null
                 ? loadedMessage.HtmlBody
@@ -211,7 +212,7 @@ namespace AMail
             }
             if (is_ecp_cb.Checked)
             {
-                message.Headers.Add(Helper.HeaderECP, "");
+                message.Headers.Add(Helper.HeaderECPSign, "");
             }
             if (letterId == 0)
             {
@@ -338,6 +339,29 @@ namespace AMail
             message.Headers.Add(Helper.HeaderEncrypt, Convert.ToBase64String(encryptKey));
             message.Body = builder.ToMessageBody();
         }
+        private void SignMessage(ref MimeMessage message, string publicRSAFile, 
+            string privateRSAFile)
+        {
+            //подписать приватным
+            byte[] hash;
+            using (var stream = new MemoryStream()) 
+            {
+                byte[] tmp = Encoding.Default.GetBytes(message.HtmlBody);
+                stream.Write(tmp, 0, tmp.Length);
+                tmp = Encoding.Default.GetBytes(message.TextBody);
+                stream.Write(tmp, 0, tmp.Length);
+                foreach (var a in message.Attachments)
+                {
+                    a.WriteTo(stream);
+                }
+                hash = SHA512.Create().ComputeHash(stream.ToArray());
+            }
+            var signature = Crypto.SignHash(File.ReadAllText(privateRSAFile), hash);
+            //добавить публичный ключ в Header
+            message.Headers.Add(Helper.HeaderECPKey, File.ReadAllText(publicRSAFile));
+            //добавить подпись в Header
+            message.Headers.Add(Helper.HeaderECPSign, Convert.ToBase64String(signature));
+        }
         private void sent_b_Click(object sender, EventArgs e)
         {
             var to = GetTo();
@@ -355,9 +379,9 @@ namespace AMail
                 }
                 if (is_ecp_cb.Checked)
                 {
-                    //сгенерировать ключ, если его нет
-                    //добавить публичный ключ
-                    //подписать приватным
+                    var publicECPFile = Database.GetInstance().GetPublicECPPath(inboxId);
+                    var privateECPFile = Database.GetInstance().GetPrivateECPPath(inboxId);
+                    SignMessage(ref message, publicECPFile, privateECPFile);
                 }
             }
             catch(Exception ex)

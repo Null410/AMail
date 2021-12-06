@@ -6,6 +6,7 @@ using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -69,7 +70,7 @@ namespace AMail
         {
             isEncrypted = message.Headers.IndexOf(Helper.HeaderEncrypt) != -1;
             is_encrypt_cb.Checked = isEncrypted;
-            isECP = message.Headers.IndexOf(Helper.HeaderECP) != -1;
+            isECP = message.Headers.IndexOf(Helper.HeaderECPSign) != -1;
             date_l.Text += message.Date;
             is_ecp_cb.Checked = isECP;
             try
@@ -468,6 +469,44 @@ namespace AMail
                 builder.Attachments.Add(fileName, data);
             }
             message.Body = builder.ToMessageBody();
+        }
+
+        private void ecp_b_Click(object sender, EventArgs e)
+        {
+            var messagePath = Database.GetInstance().GetLetterPath(letterId);
+            if (VerifyMessage(MimeMessage.Load(messagePath)))
+            {
+                MessageBox.Show("Подпись прошла проверку!",
+                    "Успешно",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+            MessageBox.Show("Подпись не прошла проверку!",
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+        }
+        private bool VerifyMessage(MimeMessage message)
+        {
+            var publicRSA = message.Headers[message.Headers
+                .IndexOf(Helper.HeaderECPKey)].Value;
+            var signature = Convert.FromBase64String(message.Headers[message.Headers
+                .IndexOf(Helper.HeaderECPSign)].Value);
+            byte[] hash;
+            using (var stream = new MemoryStream())
+            {
+                byte[] tmp = Encoding.Default.GetBytes(message.HtmlBody);
+                stream.Write(tmp, 0, tmp.Length); 
+                tmp = Encoding.Default.GetBytes(message.TextBody);
+                stream.Write(tmp, 0, tmp.Length);
+                foreach (var a in message.Attachments)
+                {
+                    a.WriteTo(stream);
+                }
+                hash = SHA512.Create().ComputeHash(stream.ToArray());
+            }
+            return Crypto.VerifyHash(publicRSA, hash, signature);
         }
     }
 }
