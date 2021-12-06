@@ -352,7 +352,9 @@ namespace AMail
                 stream.Write(tmp, 0, tmp.Length);
                 foreach (var a in message.Attachments)
                 {
-                    a.WriteTo(stream);
+                    if (a is MessagePart) continue;
+                    var part = (MimePart)a;
+                    part.Content.DecodeTo(stream);
                 }
                 hash = SHA512.Create().ComputeHash(stream.ToArray());
             }
