@@ -100,8 +100,7 @@ namespace AMail
             cmd.Parameters.AddWithValue("@login", login);
             return (int)cmd.ExecuteScalar() != 0;
         }
-        public int AddInbox(Inbox inbox, int lastUID, string publicECP,
-            string privateECP, SqlTransaction transaction)
+        public int AddInbox(Inbox inbox, int lastUID, SqlTransaction transaction)
         {
             var sql = "SELECT NEXT VALUE FOR seq_inbox";
             var cmd = new SqlCommand(sql, connection);
@@ -109,12 +108,10 @@ namespace AMail
             var id = Int32.Parse(cmd.ExecuteScalar().ToString());
             sql = "INSERT INTO inboxes (id, login, password, " +
                 " imap_server, smtp_server, pop3_server," +
-                " imap_port, smtp_port, pop3_port, last_uid," +
-                " ecp_public_path, ecp_private_path)" +
+                " imap_port, smtp_port, pop3_port, last_uid)" +
                 " VALUES (@id, @login, @password," +
                 " @imap_server, @smtp_server, @pop3_server," +
-                " @imap, @smtp, @pop3, @lastUID," +
-                " @publicECP, @privateECP)";
+                " @imap, @smtp, @pop3, @lastUID)";
             cmd = new SqlCommand(sql, connection);
             cmd.Transaction = transaction;
             cmd.Parameters.AddWithValue("@id", id);
@@ -127,8 +124,6 @@ namespace AMail
             cmd.Parameters.AddWithValue("@smtp", inbox.PortSMTP);
             cmd.Parameters.AddWithValue("@pop3", inbox.PortPOP3);
             cmd.Parameters.AddWithValue("@lastUID", lastUID);
-            cmd.Parameters.AddWithValue("@publicECP", publicECP);
-            cmd.Parameters.AddWithValue("@privateECP", privateECP);
             cmd.ExecuteNonQuery();
             return id;
         }
@@ -349,41 +344,52 @@ namespace AMail
             cmd.Parameters.AddWithValue("@id", friendId);
             return Convert.ToString(cmd.ExecuteScalar());
         }
-        public string GetPublicECPPath(int inboxId)
+        public string GetPublicECPPath(int friendId)
         {
-            var sql = "SELECT ecp_public_path FROM inboxes" +
+            var sql = "SELECT ecp_public_key_path FROM friends" +
                 " WHERE id = @id";
             var cmd = new SqlCommand(sql, connection);
-            cmd.Parameters.AddWithValue("@id", inboxId);
+            cmd.Parameters.AddWithValue("@id", friendId);
             return Convert.ToString(cmd.ExecuteScalar());
         }
-        public string GetPrivateECPPath(int inboxId)
+        public string GetPrivateECPPath(int friendId)
         {
-            var sql = "SELECT ecp_private_path FROM inboxes" +
+            var sql = "SELECT ecp_private_key_path FROM friends" +
                 " WHERE id = @id";
             var cmd = new SqlCommand(sql, connection);
-            cmd.Parameters.AddWithValue("@id", inboxId);
+            cmd.Parameters.AddWithValue("@id", friendId);
             return Convert.ToString(cmd.ExecuteScalar());
         }
-        public int AddFriend(int inboxId, string address, string inPublicKeyPath,
-            string inPrivateKeyPath, SqlTransaction transaction = null)
+        public int AddFriend(int inboxId, string address, string publicKeyPath,
+            string privateKeyPath, bool isECPKeys = false, SqlTransaction transaction = null)
         {
             var sql = "SELECT NEXT VALUE FOR seq_friend";
             var cmd = new SqlCommand(sql, connection);
             if (transaction != null)
                 cmd.Transaction = transaction;
             var id = Int32.Parse(cmd.ExecuteScalar().ToString());
-            sql = "INSERT INTO friends (id, address, in_public_key_path," +
-                " in_private_key_path, inbox_id)" +
-                " VALUES (@id, @address, @inPublicKeyPath," +
-                " @inPrivateKeyPath, @inboxId)";
+            string publicKeyName, privateKeyName;
+            if (isECPKeys)
+            {
+                publicKeyName = "ecp_public_key_path";
+                privateKeyName = "ecp_private_key_path";
+            }
+            else
+            {
+                publicKeyName = "in_public_key_path";
+                privateKeyName = "in_private_key_path";
+            }
+            sql = $"INSERT INTO friends (id, address, {publicKeyName}," +
+                $" {privateKeyName}, inbox_id)" +
+                " VALUES (@id, @address, @publicKeyPath," +
+                " @privateKeyPath, @inboxId)";
             cmd = new SqlCommand(sql, connection);
             if (transaction != null)
                 cmd.Transaction = transaction;
             cmd.Parameters.AddWithValue("@id", id);
             cmd.Parameters.AddWithValue("@address", address);
-            cmd.Parameters.AddWithValue("@inPublicKeyPath", inPublicKeyPath);
-            cmd.Parameters.AddWithValue("@inPrivateKeyPath", inPrivateKeyPath);
+            cmd.Parameters.AddWithValue("@publicKeyPath", publicKeyPath);
+            cmd.Parameters.AddWithValue("@privateKeyPath", privateKeyPath);
             cmd.Parameters.AddWithValue("@inboxId", inboxId);
             cmd.ExecuteNonQuery();
             return id;
@@ -408,19 +414,30 @@ namespace AMail
             cmd.ExecuteNonQuery();
             return id;
         }
-        public void UpdateFriendInKeys(int id, string inPublicKeyPath, string inPrivateKeyPath,
-            SqlTransaction transaction = null)
+        public void UpdateFriendKeys(int id, string publicKeyPath, string privateKeyPath,
+            bool isECPKeys = false, SqlTransaction transaction = null)
         {
+            string publicKeyName, privateKeyName;
+            if (isECPKeys)
+            {
+                publicKeyName = "ecp_public_key_path";
+                privateKeyName = "ecp_private_key_path";
+            }
+            else
+            {
+                publicKeyName = "in_public_key_path";
+                privateKeyName = "in_private_key_path";
+            }
             var sql = "UPDATE friends SET" +
-                " in_public_key_path = @inPublicKeyPath," +
-                " in_private_key_path = @inPrivateKeyPath" +
+                $" {publicKeyName} = @publicKeyPath," +
+                $" {privateKeyName} = @privateKeyPath" +
                 " WHERE id = @id";
             var cmd = new SqlCommand(sql, connection);
             if (transaction != null)
                 cmd.Transaction = transaction;
             cmd.Parameters.AddWithValue("@id", id);
-            cmd.Parameters.AddWithValue("@inPublicKeyPath", inPublicKeyPath);
-            cmd.Parameters.AddWithValue("@inPrivateKeyPath", inPrivateKeyPath);
+            cmd.Parameters.AddWithValue("@publicKeyPath", publicKeyPath);
+            cmd.Parameters.AddWithValue("@privateKeyPath", privateKeyPath);
             cmd.ExecuteNonQuery();
         }
         public void UpdateFriendOutKey(int id, string outPublicKeyPath,
@@ -462,18 +479,6 @@ namespace AMail
             cmd.Parameters.AddWithValue("@id", inboxId);
             cmd.Parameters.AddWithValue("@password", newPassword);
             cmd.ExecuteNonQuery();
-        }
-        public void UpdateECPKeys(int inboxId, string publicECP,
-            string privateECP, SqlTransaction transaction)
-        {
-            var sql = "UPDATE inboxes SET" +
-                " ecp_public_path = @publicECP," +
-                " ecp_private_path = @privateECP" +
-                " WHERE id = @id";
-            var cmd = new SqlCommand(sql, connection);
-            cmd.Parameters.AddWithValue("@id", inboxId);
-            cmd.Parameters.AddWithValue("@publicECP", publicECP);
-            cmd.Parameters.AddWithValue("@privateECP", privateECP);
         }
     }
 }

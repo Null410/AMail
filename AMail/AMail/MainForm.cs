@@ -160,16 +160,10 @@ namespace AMail
             SqlTransaction transaction = null;
             try
             {
-                //сформировать и сохранить ключи для подписи
-                var dirECP = Helper.GetECPDir(inbox.Login);
-                var publicECP = Helper.GetKeyPath(dirECP, Helper.PublicSignKey);
-                var privateECP = Helper.GetKeyPath(dirECP, Helper.PrivateSignKey);
-                Crypto.SaveRandomRSAKeys(publicECP, privateECP);
                 //начать транзакцию (в случае ошибки откатиться, папка аккаунта удалится при создании)
                 transaction = Database.GetInstance().connection.BeginTransaction("AddInboxTransaction");
                 //добавить аккаунт
-                var inboxId = Database.GetInstance().AddInbox(inbox, lastUID, publicECP,
-                    privateECP, transaction);
+                var inboxId = Database.GetInstance().AddInbox(inbox, lastUID, transaction);
                 //сохранить письма и добавить в базу
                 foreach (var message in messages)
                 {
@@ -552,46 +546,9 @@ namespace AMail
                 MessageBoxIcon.Information);
         }
 
-        private void сгенерироватьНовуюToolStripMenuItem_Click(object sender, EventArgs e)
+        private void выходToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (selectedInboxId == 0) return;
-
-            var result = MessageBox.Show("Обновить электронную цифровую подпись?",
-                "Внимание",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-            if (result != DialogResult.Yes) return;
-            SqlTransaction transaction = null;
-            FormEnabled(false);
-            try
-            {
-                //сформировать и сохранить ключи для подписи
-                var dirECP = Helper.GetECPDir(selectedInbox.Login);
-                var publicECP = Helper.GetKeyPath(dirECP, Helper.PublicSignKey);
-                var privateECP = Helper.GetKeyPath(dirECP, Helper.PrivateSignKey);
-                transaction = Database.GetInstance().connection.BeginTransaction("ChangeECP");
-                Database.GetInstance().UpdateECPKeys(selectedInboxId, publicECP,
-                    privateECP, transaction);
-                Crypto.SaveRandomRSAKeys(publicECP, privateECP);
-                transaction.Commit();
-                FormEnabled();
-                MessageBox.Show("Подпись обновлена!\n" +
-                    $"Публичный ключ: {publicECP}\n" +
-                    $"Приватный ключ: {privateECP}\n",
-                "Успешно",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-            }
-            catch (Exception ex)
-            {
-                if (transaction != null)
-                    transaction.Rollback();
-                MessageBox.Show(ex.Message,
-                "Ошибка",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error);
-                FormEnabled();
-            }
+            Close();
         }
     }
     public struct IndexItem

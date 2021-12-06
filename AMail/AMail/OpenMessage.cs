@@ -300,7 +300,7 @@ namespace AMail
                     {
                         CreateSaveInKeys(login, address, out publicPath, out privatePath);
                         //обновляем в базе пути
-                        Database.GetInstance().UpdateFriendInKeys(friendId, publicPath,
+                        Database.GetInstance().UpdateFriendKeys(friendId, publicPath,
                             privatePath);
                     }
                 }

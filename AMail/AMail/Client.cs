@@ -48,7 +48,7 @@ namespace AMail
                 var password = Encoding.Default.GetString(inbox.Password);
                 client.Authenticate(inbox.Login, password);
                 client.Inbox.Open(FolderAccess.ReadOnly);
-                Helper.CreateDirs(inbox.Login);
+                Helper.CreateMainDir(inbox.Login);
                 var uids = new List<UniqueId>(client.Inbox.Search(SearchQuery.All));
                 int lettersCount = 50;
                 if (uids.Count > lettersCount)

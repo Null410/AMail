@@ -52,8 +52,6 @@
             this.columnHeader2 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader3 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.button3 = new System.Windows.Forms.Button();
-            this.подписьToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.сгенерироватьНовуюToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.menuStrip1.SuspendLayout();
             this.statusStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.form_sc)).BeginInit();
@@ -69,8 +67,7 @@
             this.menuStrip1.BackColor = System.Drawing.SystemColors.ControlLightLight;
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.опцииToolStripMenuItem,
-            this.шифрованиеToolStripMenuItem,
-            this.подписьToolStripMenuItem});
+            this.шифрованиеToolStripMenuItem});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
             this.menuStrip1.Size = new System.Drawing.Size(660, 24);
@@ -112,6 +109,7 @@
             this.выходToolStripMenuItem.Name = "выходToolStripMenuItem";
             this.выходToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.выходToolStripMenuItem.Text = "Выход";
+            this.выходToolStripMenuItem.Click += new System.EventHandler(this.выходToolStripMenuItem_Click);
             // 
             // шифрованиеToolStripMenuItem
             // 
@@ -330,21 +328,6 @@
             this.button3.Visible = false;
             this.button3.Click += new System.EventHandler(this.button3_Click);
             // 
-            // подписьToolStripMenuItem
-            // 
-            this.подписьToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.сгенерироватьНовуюToolStripMenuItem});
-            this.подписьToolStripMenuItem.Name = "подписьToolStripMenuItem";
-            this.подписьToolStripMenuItem.Size = new System.Drawing.Size(67, 20);
-            this.подписьToolStripMenuItem.Text = "Подпись";
-            // 
-            // сгенерироватьНовуюToolStripMenuItem
-            // 
-            this.сгенерироватьНовуюToolStripMenuItem.Name = "сгенерироватьНовуюToolStripMenuItem";
-            this.сгенерироватьНовуюToolStripMenuItem.Size = new System.Drawing.Size(196, 22);
-            this.сгенерироватьНовуюToolStripMenuItem.Text = "Сгенерировать новую";
-            this.сгенерироватьНовуюToolStripMenuItem.Click += new System.EventHandler(this.сгенерироватьНовуюToolStripMenuItem_Click);
-            // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -401,8 +384,6 @@
         private System.Windows.Forms.ToolStripMenuItem выходToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem шифрованиеToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem запросПубличногоКлючаToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem подписьToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem сгенерироватьНовуюToolStripMenuItem;
     }
 }
 

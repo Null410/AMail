@@ -9,8 +9,7 @@ namespace AMail
 {
     static class Helper
     {
-        public const string IndoxesDir = "Inboxes";
-        public const string ECPKeys = "ECPKeys";
+        public const string IndoxesDir = @"C:\AMailInboxes";
         public const string SystemFile = "SystemData.dat";
         public const string HeaderEncrypt = "X-Encrypted";
         public const string HeaderECPSign = "X-ECP";
@@ -40,7 +39,7 @@ namespace AMail
          /// Создает/пересоздает каталог папок для пользователя, включая корневую папку аккаунта
          /// </summary>
          /// <param name="login">Логин аккаунта</param>
-        public static void CreateDirs(string login)
+        public static void CreateMainDir(string login)
         {
             var inboxDir = GetInboxDir(login);
             if (Directory.Exists(inboxDir))
@@ -48,11 +47,6 @@ namespace AMail
                 Directory.Delete(inboxDir, true);
             }
             Directory.CreateDirectory(inboxDir);
-            Directory.CreateDirectory($@"{inboxDir}\{ECPKeys}");
-        }
-        public static string GetECPDir(string login)
-        {
-            return Path.Combine(GetInboxDir(login), ECPKeys);
         }
         /// <summary>
         /// Создает директорию по указанному пути, если не существует

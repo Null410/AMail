@@ -364,6 +364,46 @@ namespace AMail
             //добавить подпись в Header
             message.Headers.Add(Helper.HeaderECPSign, Convert.ToBase64String(signature));
         }
+        void CreateSaveECPKeys(string login, string friend, out string publicECPFile,
+            out string privateECPFile)
+        {
+            string friendDir = Helper.GetFriendDir(login, friend);
+            //создаем директорию
+            Helper.CreateDir(friendDir);
+            //формируем ключи и сохраняем по указанным путям
+            publicECPFile = Helper.GetKeyPath(friendDir, Helper.PublicSignKey);
+            privateECPFile = Helper.GetKeyPath(friendDir, Helper.PrivateSignKey);
+            Crypto.SaveRandomRSAKeys(publicECPFile, privateECPFile);
+        }
+        void GetSetECPKeys(string login, string address, out string publicECPFile,
+            out string privateECPFile)
+        {
+            //проверить наличие пользователя
+            int friendId = Database.GetInstance().GetFriendId(address, inboxId);
+            //если пользователь не существует сформировать ключи и добавить
+            if (friendId == 0)
+            {
+                CreateSaveECPKeys(login, address, out publicECPFile, out privateECPFile);
+                //добавляем в базу пользователя и пути
+                Database.GetInstance().AddFriend(inboxId, address, publicECPFile,
+                    privateECPFile, true);
+            }
+            else
+            {
+                //если получатель существует проверить наличие ключей в БД
+                publicECPFile = Database.GetInstance().GetPublicECPPath(friendId);
+                privateECPFile = Database.GetInstance().GetPrivateECPPath(friendId);
+                //если хоть одного ключа нет
+                if (String.IsNullOrEmpty(publicECPFile)
+                    || String.IsNullOrEmpty(privateECPFile))
+                {
+                    CreateSaveECPKeys(login, address, out publicECPFile, out privateECPFile);
+                    //обновляем в базе пути
+                    Database.GetInstance().UpdateFriendKeys(friendId, publicECPFile,
+                        privateECPFile, true);
+                }
+            }
+        }
         private void sent_b_Click(object sender, EventArgs e)
         {
             var to = GetTo();
@@ -371,6 +411,7 @@ namespace AMail
             string messagePath;
             var login = Database.GetInstance().GetInboxLogin(inboxId);
             var message = BuildMessage(login, to);
+            FormEnabled(false);
             try
             {
                 if (is_encrypt_cb.Checked)
@@ -378,11 +419,13 @@ namespace AMail
                     int friendId = Database.GetInstance().GetFriendId(to, inboxId);
                     var RSAOutPath = Database.GetInstance().GetPublicOutKeyPath(friendId);
                     EncryptMessage(ref message, RSAOutPath);
+                    Text = "Письмо зашифровано. Выполнение операции...";
                 }
                 if (is_ecp_cb.Checked)
                 {
-                    var publicECPFile = Database.GetInstance().GetPublicECPPath(inboxId);
-                    var privateECPFile = Database.GetInstance().GetPrivateECPPath(inboxId);
+                    string publicECPFile, privateECPFile;
+                    GetSetECPKeys(login, to, out publicECPFile, out privateECPFile);
+                    Text = "Ключи подписи сгенерированы. Выполнение подписи...";
                     SignMessage(ref message, publicECPFile, privateECPFile);
                 }
             }
@@ -392,15 +435,16 @@ namespace AMail
                         "Ошибка",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Error);
+                FormEnabled();
                 return;
             }
            
             SqlTransaction transaction = null;
             int boxId = Database.GetInstance().GetBoxId(Helper.Outbox);
+            Text = "Отправка письма. Выполнение операции...";
             if (letterId == 0)
             {
                 //отправить новое сообщение
-                FormEnabled(false);
                 try
                 {
                     int letterId = Database.GetInstance().GetNewLetterId();
@@ -442,7 +486,6 @@ namespace AMail
                 DialogResult = DialogResult.Yes;
                 return;
             }
-            FormEnabled(false);
             //отправить из черновика
             try
             {
