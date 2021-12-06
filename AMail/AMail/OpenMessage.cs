@@ -437,9 +437,37 @@ namespace AMail
         {
             var from = message.From.Mailboxes.FirstOrDefault().Address;
             int friendId = Database.GetInstance().GetFriendId(from, inboxId);
-            var RSAInPath = Database.GetInstance().GetPrivateInKeyPath(friendId);
+            string RSAInPath;
+            var answer = MessageBox.Show("Выбрать другой приватный ключ?",
+                "Расшифровать сообщение",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2);
+            if (answer == DialogResult.Yes)
+            {
+                var openFileDialog = new OpenFileDialog();
+                openFileDialog.Title = "Выбор приватного ключа";
+                var result = openFileDialog.ShowDialog();
+                if (result != DialogResult.OK) return;
+                RSAInPath = openFileDialog.FileName;
+            }
+            else
+            {
+                RSAInPath = Database.GetInstance().GetPrivateInKeyPath(friendId);
+            }
             //расшифровать текст и добавить на форму
-            DecryptMessage(RSAInPath);
+            try
+            {
+                DecryptMessage(RSAInPath);
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show(ex.Message,
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
             SetMessage();
             decrypt_b.Enabled = false;
         }
@@ -497,8 +525,6 @@ namespace AMail
             using (var stream = new MemoryStream())
             {
                 byte[] tmp = Encoding.Default.GetBytes(message.HtmlBody);
-                stream.Write(tmp, 0, tmp.Length); 
-                tmp = Encoding.Default.GetBytes(message.TextBody);
                 stream.Write(tmp, 0, tmp.Length);
                 foreach (var a in message.Attachments)
                 {
