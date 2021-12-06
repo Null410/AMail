@@ -1,11 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
-using System.Drawing;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -117,7 +114,7 @@ namespace AMail
                     var isLogin = await Task.Run(() => Login(addInbox.ResultInbox));
                     FormEnabled(true);
                     if (isLogin)
-                        break; 
+                        break;
                 } while (true);
                 InitializeInboxes();
                 MessageBox.Show("Аккаунт добавлен!",
@@ -154,14 +151,14 @@ namespace AMail
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Проверьте данные и подключение к интернету:\n"+ex.Message,
+                MessageBox.Show("Проверьте данные и подключение к интернету:\n" + ex.Message,
                             "Ошибка",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
                 return false;
             }
             SqlTransaction transaction = null;
-            try 
+            try
             {
                 //сформировать и сохранить ключи для подписи
                 var dirECP = Helper.GetECPDir(inbox.Login);
@@ -189,7 +186,7 @@ namespace AMail
                 }
                 transaction.Commit();
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 //сильно мы поломались
                 if (transaction != null)
@@ -263,7 +260,7 @@ namespace AMail
         }
         private void inboxes_dgv_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            selectedInboxId = (int) inboxes_dgv.Rows[e.RowIndex].Cells[0].Value;
+            selectedInboxId = (int)inboxes_dgv.Rows[e.RowIndex].Cells[0].Value;
             SetText(inboxes_dgv.Rows[e.RowIndex].Cells[1].Value.ToString());
             try
             {
@@ -304,7 +301,7 @@ namespace AMail
                 LoadBoxMessages(selectedBoxId, selectedInboxId);
                 FormEnabled();
             }
-            catch(Exception ex) 
+            catch (Exception ex)
             {
                 if (transaction != null)
                     transaction.Rollback();
@@ -331,7 +328,7 @@ namespace AMail
                 //добавляем в базу
                 var boxId = Database.GetInstance().GetBoxId(Helper.Incoming, transaction);
                 Database.GetInstance().AddLetter(letterId, selectedInboxId,
-                    message.Subject, 
+                    message.Subject,
                     message.From.Mailboxes.FirstOrDefault().Address,
                     boxId, messagePath, transaction);
                 Database.GetInstance().ChangeLastUID(selectedInboxId, lastUID, transaction);
@@ -360,7 +357,7 @@ namespace AMail
                 }
                 FormEnabled();
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 MessageBox.Show(ex.Message,
                 "Ошибка",
@@ -389,14 +386,14 @@ namespace AMail
         {
             if (inboxes_dgv.SelectedRows.Count == 0) return;
             var inboxId = (int)inboxes_dgv.SelectedRows[0].Cells[0].Value;
-            try 
-            { 
+            try
+            {
                 var inbox = Database.GetInstance().GetInbox(inboxId);
                 inbox.Password = systemData.DecryptInboxPassword(inbox.Password);
                 using (var changeInbox = new AddChangeInbox(inbox))
                 {
-                    do 
-                    { 
+                    do
+                    {
                         var result = changeInbox.ShowDialog();
                         if (result != DialogResult.Yes)
                             return;
@@ -489,6 +486,122 @@ namespace AMail
             if (selectedInboxId == 0) return;
             _ = new RequestKey(selectedInboxId, selectedInbox.Login).ShowDialog();
         }
+
+        private void изменитьПарольToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var changePasword = new ChangePassword();
+            do
+            {
+                var result = changePasword.ShowDialog();
+                if (result != DialogResult.Yes) return;
+                FormEnabled(false);
+                SqlTransaction transaction = null;
+                try
+                {
+                    if (!systemData.CheckPassword(changePasword.OldPassword))
+                    {
+                        //Пароль клиента не совпал
+                        FormEnabled();
+                        MessageBox.Show("Проверьте пароль клиента!",
+                            "Ошибка",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        FormEnabled();
+                        continue;
+                    }
+                    var accounts = Database.GetInstance().GetInboxesPasswords();
+                    transaction = Database.GetInstance().connection.BeginTransaction("ChangePasswords");
+                    foreach (var acc in accounts)
+                    {
+                        var newPassword = systemData.RencryptWithPassword(acc.Password,
+                            changePasword.NewPassword);
+                        Database.GetInstance().SetInboxPassword(acc.Id, newPassword,
+                            transaction);
+                    }
+                    systemData.ChangePassword(changePasword.OldPassword,
+                        changePasword.NewPassword);
+                    transaction.Commit();
+                    FormEnabled();
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    if (transaction != null)
+                        transaction.Rollback();
+                    FormEnabled();
+                    MessageBox.Show(ex.Message,
+                            "Ошибка",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Error);
+                    continue;
+                }
+            }
+            while (true);
+            if (selectedInboxId != 0)
+            {
+                mails_lv.Items.Clear();
+                box_l.Text = "Письма:";
+                button3.Visible = false;
+                selectedBoxId = selectedBoxId = 0;
+                selectedInbox = null;
+                selectedBoxName = null;
+            }
+            MessageBox.Show("Пароль клиента измененён!",
+                "Успешно",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+
+        private void сгенерироватьНовуюToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (selectedInboxId == 0) return;
+
+            var result = MessageBox.Show("Обновить электронную цифровую подпись?",
+                "Внимание",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+            if (result != DialogResult.Yes) return;
+            SqlTransaction transaction = null;
+            FormEnabled(false);
+            try
+            {
+                //сформировать и сохранить ключи для подписи
+                var dirECP = Helper.GetECPDir(selectedInbox.Login);
+                var publicECP = Helper.GetKeyPath(dirECP, Helper.PublicSignKey);
+                var privateECP = Helper.GetKeyPath(dirECP, Helper.PrivateSignKey);
+                transaction = Database.GetInstance().connection.BeginTransaction("ChangeECP");
+                Database.GetInstance().UpdateECPKeys(selectedInboxId, publicECP,
+                    privateECP, transaction);
+                Crypto.SaveRandomRSAKeys(publicECP, privateECP);
+                transaction.Commit();
+                FormEnabled();
+                MessageBox.Show("Подпись обновлена!\n" +
+                    $"Публичный ключ: {publicECP}\n" +
+                    $"Приватный ключ: {privateECP}\n",
+                "Успешно",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                if (transaction != null)
+                    transaction.Rollback();
+                MessageBox.Show(ex.Message,
+                "Ошибка",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+                FormEnabled();
+            }
+        }
+    }
+    public struct IndexItem
+    {
+        public int Id;
+        public byte[] Password;
+        public IndexItem(int id, byte[] password)
+        {
+            Id = id;
+            Password = password;
+        }
     }
 }
-    

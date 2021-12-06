@@ -436,5 +436,44 @@ namespace AMail
             cmd.Parameters.AddWithValue("@outPublicKeyPath", outPublicKeyPath);
             cmd.ExecuteNonQuery();
         }
+        public List<IndexItem> GetInboxesPasswords()
+        {
+            var inboxes = new List<IndexItem>();
+            var sql = "SELECT id, password FROM inboxes";
+            var cmd = new SqlCommand(sql, connection);
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    inboxes.Add(new IndexItem(reader.GetInt32(0),
+                        (byte[])reader.GetValue(1)));
+                }
+                reader.Close();
+            }
+            return inboxes;
+        }
+        public void SetInboxPassword(int inboxId, byte[] newPassword, SqlTransaction transaction)
+        {
+            var sql = "UPDATE inboxes SET" +
+                " password = @password" +
+                " WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Transaction = transaction;
+            cmd.Parameters.AddWithValue("@id", inboxId);
+            cmd.Parameters.AddWithValue("@password", newPassword);
+            cmd.ExecuteNonQuery();
+        }
+        public void UpdateECPKeys(int inboxId, string publicECP,
+            string privateECP, SqlTransaction transaction)
+        {
+            var sql = "UPDATE inboxes SET" +
+                " ecp_public_path = @publicECP," +
+                " ecp_private_path = @privateECP" +
+                " WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@id", inboxId);
+            cmd.Parameters.AddWithValue("@publicECP", publicECP);
+            cmd.Parameters.AddWithValue("@privateECP", privateECP);
+        }
     }
 }

@@ -80,6 +80,12 @@
     <Compile Include="AddChangeInbox.Designer.cs">
       <DependentUpon>AddChangeInbox.cs</DependentUpon>
     </Compile>
+    <Compile Include="ChangePassword.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ChangePassword.Designer.cs">
+      <DependentUpon>ChangePassword.cs</DependentUpon>
+    </Compile>
     <Compile Include="Client.cs" />
     <Compile Include="ClientEnter.cs">
       <SubType>Form</SubType>
@@ -121,6 +127,9 @@
     <Compile Include="SystemData.cs" />
     <EmbeddedResource Include="AddChangeInbox.resx">
       <DependentUpon>AddChangeInbox.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ChangePassword.resx">
+      <DependentUpon>ChangePassword.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="ClientEnter.resx">
       <DependentUpon>ClientEnter.cs</DependentUpon>

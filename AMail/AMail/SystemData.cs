@@ -20,6 +20,10 @@ namespace AMail
             clientPassword = password;
             PasswordHash = Helper.GetHash(clientPassword, HashFunction.SHA512);
         }
+        public bool CheckPassword(string password)
+        {
+            return Helper.CompareWithHash(PasswordHash, password, HashFunction.SHA512);
+        }
         public bool TrySetPassword(string password)
         {
             if (Helper.CompareWithHash(PasswordHash, password, HashFunction.SHA512))
@@ -28,6 +32,15 @@ namespace AMail
                 return true;
             }
             return false;
+        }
+        public bool ChangePassword(string oldPassword, string newPassword)
+        {
+            if (!CheckPassword(oldPassword))
+                return false;
+            clientPassword = newPassword;
+            PasswordHash = Helper.GetHash(clientPassword, HashFunction.SHA512);
+            SaveData();
+            return true;
         }
         public static SystemData LoadData()
         {
@@ -54,6 +67,12 @@ namespace AMail
         {
             var feistel = new Feistel(clientPassword);
             return feistel.Encrypt(password);
+        }
+        public byte[] RencryptWithPassword(byte[] encryptPassword, string newPassword)
+        {
+            var accPassword = DecryptInboxPassword(encryptPassword);
+            var feistel = new Feistel(newPassword);
+            return feistel.Encrypt(accPassword);
         }
     }
 }

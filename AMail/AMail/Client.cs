@@ -117,7 +117,6 @@ namespace AMail
                 client.Send(message);
                 client.Disconnect(true);
             }
-            
         }
         public bool MessageToSent(MimeMessage message)
         {
