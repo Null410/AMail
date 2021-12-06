@@ -525,6 +525,8 @@ namespace AMail
             using (var stream = new MemoryStream())
             {
                 byte[] tmp = Encoding.Default.GetBytes(message.HtmlBody);
+                stream.Write(tmp, 0, tmp.Length); 
+                tmp = Encoding.Default.GetBytes(message.TextBody);
                 stream.Write(tmp, 0, tmp.Length);
                 foreach (var a in message.Attachments)
                 {
