@@ -8,7 +8,7 @@ namespace AMail
     {
         private static Database instance;
         public SqlConnection connection;
-        private Database() 
+        private Database()
         {
             var connString = @"Data Source=(LocalDB)\MSSQLLocalDB;
                 AttachDbFilename=E:\Git\AMail\AMail\AMail\AMailDB.mdf;
@@ -68,7 +68,7 @@ namespace AMail
         /// <summary>
         /// Перезаполнение справочника серверов
         /// </summary>
-        public void FillSevers() 
+        public void FillSevers()
         {
             var cmd = new SqlCommand("DELETE FROM servers;", connection);
             cmd.ExecuteNonQuery();
@@ -155,7 +155,7 @@ namespace AMail
             var cmd = new SqlCommand(sql, connection);
             cmd.Transaction = transaction;
             cmd.Parameters.AddWithValue("@id", inboxId);
-            return (int) cmd.ExecuteScalar();
+            return (int)cmd.ExecuteScalar();
         }
         public void ChangeLastUID(int inboxId, int lastUID, SqlTransaction transaction = null)
         {
@@ -208,7 +208,7 @@ namespace AMail
             var sql = "UPDATE letters SET" +
                 " box_id = @boxId" +
                 " WHERE id = @id";
-            var cmd = new SqlCommand(sql, connection); 
+            var cmd = new SqlCommand(sql, connection);
             if (transaction != null)
                 cmd.Transaction = transaction;
             cmd.Parameters.AddWithValue("@id", letterId);
@@ -221,9 +221,9 @@ namespace AMail
             var sql = $"SELECT login, password, imap_server, smtp_server, pop3_server," +
                 $"imap_port, smtp_port, pop3_port FROM inboxes WHERE id = {id}";
             var cmd = new SqlCommand(sql, connection);
-            using(var reader = cmd.ExecuteReader())
+            using (var reader = cmd.ExecuteReader())
             {
-                
+
                 if (reader.Read())
                 {
                     inbox.Login = reader.GetString(0);
@@ -239,7 +239,7 @@ namespace AMail
             }
             return inbox;
         }
-        public string GetInboxLogin (int inboxId)
+        public string GetInboxLogin(int inboxId)
         {
             var sql = "SELECT login FROM inboxes WHERE id = @id";
             var cmd = new SqlCommand(sql, connection);
@@ -284,7 +284,7 @@ namespace AMail
             var cmd = new SqlCommand(sql, connection);
             cmd.Parameters.AddWithValue("@id", letterId);
             var path = cmd.ExecuteScalar();
-            return Convert.ToString(path); 
+            return Convert.ToString(path);
         }
         public bool IsSentLetter(int letterId)
         {
@@ -308,7 +308,7 @@ namespace AMail
                     friends.Add(reader.GetString(0));
                 }
                 reader.Close();
-            }  
+            }
             return friends;
         }
         public int GetFriendId(string address, int inboxId)
@@ -444,7 +444,7 @@ namespace AMail
             SqlTransaction transaction = null)
         {
             var sql = "UPDATE friends SET" +
-                " out_public_key_path = @outPublicKeyPath" + 
+                " out_public_key_path = @outPublicKeyPath" +
                 " WHERE id = @id";
             var cmd = new SqlCommand(sql, connection);
             if (transaction != null)

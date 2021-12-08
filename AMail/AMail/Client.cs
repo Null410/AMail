@@ -1,15 +1,12 @@
 ﻿using MailKit;
 using MailKit.Net.Imap;
-using MailKit.Net.Pop3;
+using MailKit.Net.Smtp;
 using MailKit.Search;
 using MailKit.Security;
 using MimeKit;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using MailKit.Net.Smtp;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace AMail
 {
@@ -91,7 +88,7 @@ namespace AMail
                 {
                     if (uid.Id > lastUID)
                     {
-                        lastUID = (int) uid.Id;
+                        lastUID = (int)uid.Id;
                         break;
                     }
                     ++i;
@@ -111,8 +108,8 @@ namespace AMail
         {
             using (var client = new SmtpClient())
             {
-                client.Connect(inbox.ServerSMTP, inbox.PortSMTP, 
-                    SecureSocketOptions.Auto);
+                client.Connect(inbox.ServerSMTP, inbox.PortSMTP,
+                    SecureSocketOptions.SslOnConnect);
                 client.Authenticate(inbox.Login, Encoding.Default.GetString(inbox.Password));
                 client.Send(message);
                 client.Disconnect(true);
@@ -120,7 +117,7 @@ namespace AMail
         }
         public bool MessageToSent(MimeMessage message)
         {
-            if (inbox.ServerSMTP.Equals("smtp.gmail.com")) 
+            if (inbox.ServerSMTP.Equals("smtp.gmail.com"))
                 return true;
             var outBox = ServerOutboxName(inbox.ServerSMTP);
             try
@@ -137,7 +134,7 @@ namespace AMail
                     client.Disconnect(true);
                 }
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 return false;
             }

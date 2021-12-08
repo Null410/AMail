@@ -1,7 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
 using System.Text;
 using System.Windows.Forms;
 
@@ -52,7 +49,7 @@ namespace AMail
         private bool FieldsValid()
         {
             return login_tb.Text.Trim().Length != 0 &&
-                password_tb.Text.Length != 0 && 
+                password_tb.Text.Length != 0 &&
                 smtp_tb.Text.Trim().Length != 0 &&
                 imap_tb.Text.Trim().Length != 0 &&
                 pop3_tb.Text.Trim().Length != 0;
@@ -71,7 +68,7 @@ namespace AMail
         {
             if (!checkBox1.Checked)
             {
-                imap_nud.Enabled = pop3_nud.Enabled = smtp_nud.Enabled = true; 
+                imap_nud.Enabled = pop3_nud.Enabled = smtp_nud.Enabled = true;
                 return;
             }
             SetDefaultPorts();

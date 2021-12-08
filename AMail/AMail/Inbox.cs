@@ -1,7 +1,5 @@
-﻿using System;
-
-namespace AMail
-{   
+﻿namespace AMail
+{
     public class Inbox
     {
         public string Login;
@@ -12,7 +10,7 @@ namespace AMail
         public int PortIMAP;
         public int PortSMTP;
         public int PortPOP3;
-        public Inbox(string login, byte[] password, string serverIMAP, string serverSMTP, 
+        public Inbox(string login, byte[] password, string serverIMAP, string serverSMTP,
             string serverPOP3, int portIMAP, int portSMTP, int portPOP3)
         {
             Login = login;

@@ -4,6 +4,7 @@
 **/packages
 **/*.vs
 ~$*.doc*
+*.doc*
 *.tmp
 *.suo
 *.sln

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -36,9 +35,9 @@ namespace AMail
             return $@"{IndoxesDir}\{login}";
         }
         /// <summary>
-         /// Создает/пересоздает каталог папок для пользователя, включая корневую папку аккаунта
-         /// </summary>
-         /// <param name="login">Логин аккаунта</param>
+        /// Создает/пересоздает каталог папок для пользователя, включая корневую папку аккаунта
+        /// </summary>
+        /// <param name="login">Логин аккаунта</param>
         public static void CreateMainDir(string login)
         {
             var inboxDir = GetInboxDir(login);
@@ -82,7 +81,7 @@ namespace AMail
         }
         public static List<string> GetBoxes()
         {
-            return new List<string>() 
+            return new List<string>()
             {
                 Incoming, Outbox, Drafts, Trash
             };
@@ -94,8 +93,8 @@ namespace AMail
                 "gmail.com","mail.ru","yandex.ru"
             };
         }
-        public static List<int> GetImapPorts() 
-        { 
+        public static List<int> GetImapPorts()
+        {
             return new List<int>() { 993, 143 };
         }
         public static List<int> GetSmtpPorts()

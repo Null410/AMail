@@ -1,7 +1,7 @@
 ﻿using System;
-using System.Windows.Forms;
 using System.IO;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace AMail
 {
@@ -50,14 +50,14 @@ namespace AMail
             //проверить пароль
             if (!systemData.TrySetPassword(password))
             {
-               MessageBox.Show("Проверьте пароль и повторите попытку!",
-                     "Ошибка",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                MessageBox.Show("Проверьте пароль и повторите попытку!",
+                      "Ошибка",
+                     MessageBoxButtons.OK,
+                     MessageBoxIcon.Warning);
                 return;
             }
             OpenMainForm();
-            
+
         }
         private async void reg_button_Click(object sender, EventArgs e)
         {
@@ -67,7 +67,7 @@ namespace AMail
                 await Task.Run(() => RegUser());
                 FormEnabled();
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 MessageBox.Show("Что-то пошло не так!\n" +
                     ex.Message,
@@ -101,13 +101,13 @@ namespace AMail
             {
                 await Task.Run(() => Database.GetInstance());
             }
-            catch(Exception ex) 
+            catch (Exception ex)
             {
                 MessageBox.Show(ex.Message,
                "Ошибка",
                MessageBoxButtons.OK,
                MessageBoxIcon.Error);
-               return;
+                return;
             }
             textBox1.Clear();
             Hide();

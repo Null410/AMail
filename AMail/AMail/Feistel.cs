@@ -17,7 +17,7 @@ namespace AMail
         {
             this.key = new BitArray(Helper.GetHash(key, HashFunction.SHA256));
         }
-        private byte[] AddPadding(byte [] text)
+        private byte[] AddPadding(byte[] text)
         {
             int byteBlockSize = blockSize / bitsInByte;
             var alignText = new byte[(text.Length / byteBlockSize + 1) * byteBlockSize];
@@ -66,7 +66,7 @@ namespace AMail
         private void EncryptBlock(byte[] block)
         {
             bitsBlock = new BitArray(block);
-            for(int r = 0; r < roundsCount; r++)
+            for (int r = 0; r < roundsCount; r++)
             {
                 var F = Function(r);
                 for (int i = 1; i < 4; i++)
@@ -102,11 +102,12 @@ namespace AMail
         private BitArray Function(int iKey = 0, int iStream = 0)
         {
             BitArray F = new BitArray(streamSize);
-            for(int i = 0; i < F.Length; i++)
+            for (int i = 0; i < F.Length; i++)
             {
-                F[i] = bitsBlock[iStream * streamSize + i] ^ 
+                F[i] = bitsBlock[iStream * streamSize + i] ^
                     key[iKey * streamSize + i];
-;           }
+                ;
+            }
             return F;
         }
         /// <summary>
@@ -131,7 +132,7 @@ namespace AMail
             {
                 bool tmp = bitsBlock[i];
                 //2->1 3->2 4->3
-                for (int j = 0 ; j < 3; j++)
+                for (int j = 0; j < 3; j++)
                 {
                     bitsBlock[j * streamSize + i] = bitsBlock[(j + 1) * streamSize + i];
                 }

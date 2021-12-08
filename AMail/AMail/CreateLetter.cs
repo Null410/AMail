@@ -1,15 +1,12 @@
-﻿using System;
+﻿using MimeKit;
+using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using MimeKit;
-using System.Windows.Forms;
 using System.Data.SqlClient;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
+using System.Text;
+using System.Windows.Forms;
 
 namespace AMail
 {
@@ -137,7 +134,7 @@ namespace AMail
             }
             Clipboard.Clear();
         }
-        private  MimeMessage BuildMessage(string from, string to)
+        private MimeMessage BuildMessage(string from, string to)
         {
             var message = new MimeMessage();
             message.Subject = sbj_tb.Text.Trim();
@@ -241,11 +238,11 @@ namespace AMail
                 DialogResult = DialogResult.Yes;
                 return;
             }
-            
+
             //перезаписать старый черновик
             try
             {
-                messagePath = Database.GetInstance().GetLetterPath(letterId); 
+                messagePath = Database.GetInstance().GetLetterPath(letterId);
                 message.WriteTo(messagePath);
                 Database.GetInstance().UpdateLetter(letterId, message.Subject, to);
             }
@@ -269,10 +266,10 @@ namespace AMail
             var openFileDialog = new OpenFileDialog();
             openFileDialog.Multiselect = true;
             if (openFileDialog.ShowDialog() != DialogResult.OK) return;
-            foreach(var file in openFileDialog.FileNames)
+            foreach (var file in openFileDialog.FileNames)
             {
                 if (attachments.Contains(file)
-                    || attachments.Contains(System.IO.Path.GetFileName(file))) 
+                    || attachments.Contains(System.IO.Path.GetFileName(file)))
                     continue;
                 attachments.Add(file);
                 attachments_lb.Items.Add(new MarkedAttachment(file, false));
@@ -339,12 +336,12 @@ namespace AMail
             message.Headers.Add(Helper.HeaderEncrypt, Convert.ToBase64String(encryptKey));
             message.Body = builder.ToMessageBody();
         }
-        private void SignMessage(ref MimeMessage message, string publicRSAFile, 
+        private void SignMessage(ref MimeMessage message, string publicRSAFile,
             string privateRSAFile)
         {
             //подписать приватным
             byte[] hash;
-            using (var stream = new MemoryStream()) 
+            using (var stream = new MemoryStream())
             {
                 byte[] tmp = Encoding.Default.GetBytes(message.HtmlBody);
                 stream.Write(tmp, 0, tmp.Length);
@@ -429,7 +426,7 @@ namespace AMail
                     SignMessage(ref message, publicECPFile, privateECPFile);
                 }
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 MessageBox.Show(ex.Message,
                         "Ошибка",
@@ -438,7 +435,7 @@ namespace AMail
                 FormEnabled();
                 return;
             }
-           
+
             SqlTransaction transaction = null;
             int boxId = Database.GetInstance().GetBoxId(Helper.Outbox);
             Text = "Отправка письма. Выполнение операции...";
@@ -453,6 +450,7 @@ namespace AMail
                     Database.GetInstance().AddLetter(letterId, inboxId,
                         message.Subject, to, boxId, messagePath, transaction);
                     Client.GetInstance().SendMessage(message);
+                    Text = "Синхронизация отправленных. Выполнение операции...";
                     bool isOutboxSent = Client.GetInstance().MessageToSent(message);
                     message.WriteTo(messagePath);
                     transaction.Commit();
@@ -494,6 +492,7 @@ namespace AMail
                 Database.GetInstance().UpdateLetter(letterId, message.Subject, to, transaction);
                 Database.GetInstance().ChangeLetterBox(letterId, boxId, transaction);
                 Client.GetInstance().SendMessage(message);
+                Text = "Синхронизация отправленных. Выполнение операции...";
                 bool isOutboxSent = Client.GetInstance().MessageToSent(message);
                 message.WriteTo(messagePath);
                 transaction.Commit();

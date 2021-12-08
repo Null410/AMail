@@ -1,16 +1,12 @@
-﻿using System;
+﻿using MimeKit;
+using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Data.SqlClient;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using MimeKit;
 
 namespace AMail
 {
@@ -102,7 +98,7 @@ namespace AMail
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
                 Close();
-            }            
+            }
         }
         void SetMessage()
         {
@@ -113,8 +109,8 @@ namespace AMail
             }
             from_l.Text = message.From.ToString();
             to_l.Text = message.To.ToString();
-            message_wb.DocumentText = message.HtmlBody != null 
-                ? message.HtmlBody 
+            message_wb.DocumentText = message.HtmlBody != null
+                ? message.HtmlBody
                 : message.TextBody;
             var attachments = new List<string>();
             foreach (var attachment in message.Attachments)
@@ -223,11 +219,11 @@ namespace AMail
             if (folderDialog.ShowDialog() != DialogResult.OK) return;
             var folder = folderDialog.SelectedPath;
             try
-            { 
+            {
                 foreach (var attachment in message.Attachments)
                 {
                     var mimePart = (MimePart)attachment;
-                    using(var stream = System.IO.File.Create($@"{folder}\{mimePart.FileName}"))
+                    using (var stream = System.IO.File.Create($@"{folder}\{mimePart.FileName}"))
                     {
                         mimePart.Content.DecodeTo(stream);
                     }
@@ -254,7 +250,7 @@ namespace AMail
             //формируем ключи и сохраняем по указанным путям
             publicPath = Helper.GetKeyPath(friendDir, Helper.PublicInKey);
             privatePath = Helper.GetKeyPath(friendDir, Helper.PrivateInKey);
-            Crypto.SaveRandomRSAKeys(publicPath, privatePath);  
+            Crypto.SaveRandomRSAKeys(publicPath, privatePath);
         }
         public MimeMessage BuildKeyMessage(string publicKeyPath, string from, string to)
         {
@@ -460,7 +456,7 @@ namespace AMail
             {
                 DecryptMessage(RSAInPath);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 MessageBox.Show(ex.Message,
                     "Ошибка",
@@ -525,7 +521,7 @@ namespace AMail
             using (var stream = new MemoryStream())
             {
                 byte[] tmp = Encoding.Default.GetBytes(message.HtmlBody);
-                stream.Write(tmp, 0, tmp.Length); 
+                stream.Write(tmp, 0, tmp.Length);
                 tmp = Encoding.Default.GetBytes(message.TextBody);
                 stream.Write(tmp, 0, tmp.Length);
                 foreach (var a in message.Attachments)
