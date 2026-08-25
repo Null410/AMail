@@ -22,10 +22,11 @@ namespace AMail
         {
             if (!isEnter)
             {
-                menuStrip1.Enabled = false;
+                menuStrip1.Enabled = button1.Enabled = false;
                 Text = "Регистрация";
                 button1.Text = "Ввести пароль";
                 button1.Click += reg_button_Click;
+                textBox1.TextChanged += textBox1_TextChanged;
                 return;
             }
             try
@@ -107,7 +108,8 @@ namespace AMail
                "Ошибка",
                MessageBoxButtons.OK,
                MessageBoxIcon.Error);
-                return;
+               Close();
+               return;
             }
             textBox1.Clear();
             Hide();

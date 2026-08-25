@@ -5,6 +5,8 @@
 **/*.vs
 ~$*.doc*
 *.doc*
+*.pdf
+!AMail.pdf
 *.tmp
 *.suo
 *.sln
